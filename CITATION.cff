@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you reference this formalization, shader library, or paper, please cite it as below."
+type: software
+title: "Dipolar Octonion Geometry: Phase-Modulated Algebras O(mu1, mu2), Moufang Associator Curvature, S7 Hopf Fibrations, E8 Lattice Quantization, and 16D Sedenion Zero-Divisor Regularization in Lean 4"
+authors:
+  - family-names: "Ramírez Tamayo"
+    given-names: "Mariano Martín"
+    affiliation: "Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)"
+    orcid: "https://orcid.org/0009-0005-6194-1845"
+version: "1.0.0"
+date-released: 2026-11-30
+repository-code: "https://github.com/airoman/dipolar-octonion-geometry"
+url: "https://github.com/airoman/dipolar-octonion-geometry"
+license: Apache-2.0
+keywords:
+  - "Octonions"
+  - "Split-Octonions"
+  - "Moufang Identities"
+  - "Fano Plane"
+  - "E8 Lattice"
+  - "Sedenions"
+  - "6DoF Kinematics"
+  - "Hopf Fibration"
+  - "Lean 4"

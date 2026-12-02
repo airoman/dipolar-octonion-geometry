@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 01 — Oriented Fano Plane PG(2,2) & Parametric S7 -> S4 Hopf Explorer</title>
+<style>
+  :root { --bg: #080d1a; --panel: #10192e; --accent: #38bdf8; --gold: #fbbf24; --pink: #f472b6; --text: #e2e8f0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 20px; }
+  h1 { font-size: 1.35rem; color: var(--accent); margin-bottom: 6px; }
+  p.sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: var(--panel); border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
+  canvas { width: 100%; height: 390px; background: #050914; border-radius: 8px; display: block; cursor: pointer; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; align-items: center; }
+  label { font-size: 0.85rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 150px; }
+  input[type=range] { accent-color: var(--accent); }
+  .readout { margin-top: 12px; padding: 10px 12px; background: #070d1c; border-left: 3px solid var(--gold); font-family: ui-monospace, monospace; font-size: 0.83rem; line-height: 1.5; }
+  button { background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 0.82rem; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Lab 01 — Oriented Fano Projective Plane PG(2,2) & Parametric S⁷ → S⁴ Hopf Fibration</h1>
+<p class="sub">Interactive exploration of two-parameter octonions O(μ₁, μ₂), Fano triads, non-associative torsion [e_a, e_b, e_c], and the 6D Clifford Hinge S³ × S³ ⊂ S⁷.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3 style="font-size:1rem;margin-bottom:8px;color:#fbbf24;">Oriented Fano Plane PG(2,2) — Click Any 3 Nodes</h3>
+    <canvas id="fanoCanvas" width="560" height="390"></canvas>
+    <div class="controls">
+      <button onclick="setTriad([1,2,3])">Collinear (1,2,3) [Assoc=0]</button>
+      <button onclick="setTriad([1,2,4])">Non-Collinear (1,2,4) [Torsion≠0]</button>
+      <button onclick="setTriad([2,4,6])">Circle Line (2,4,6)</button>
+    </div>
+    <div id="fanoReadout" class="readout"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:1rem;margin-bottom:8px;color:#38bdf8;">Parametric S³ ↪ S⁷ → S⁴ Hopf Fiber Bundle & Clifford Hinge</h3>
+    <canvas id="hopfCanvas" width="560" height="390"></canvas>
+    <div class="controls">
+      <label>Primary Modulus μ₁: <span id="mu1Val">+1.00</span>
+        <input type="range" id="mu1" min="-1" max="1" step="0.02" value="1">
+      </label>
+      <label>Secondary Modulus μ₂: <span id="mu2Val">+1.00</span>
+        <input type="range" id="mu2" min="-1" max="1" step="0.02" value="1">
+      </label>
+    </div>
+    <div id="hopfReadout" class="readout"></div>
+  </div>
+</div>
+
+<script>
+const fanoC = document.getElementById('fanoCanvas');
+const fctx = fanoC.getContext('2d');
+const hopfC = document.getElementById('hopfCanvas');
+const hctx = hopfC.getContext('2d');
+
+let selected = [1, 2, 4];
+let mu1 = 1.0, mu2 = 1.0, tAnim = 0;
+
+function qConj(q){ return [q[0], -q[1], -q[2], -q[3]]; }
+function qMul(m1, p, q){
+  return [
+    p[0]*q[0] - p[1]*q[1] - m1*(p[2]*q[2] + p[3]*q[3]),
+    p[0]*q[1] + p[1]*q[0] + m1*(p[2]*q[3] - p[3]*q[2]),
+    p[0]*q[2] - p[1]*q[3] + p[2]*q[0] + p[3]*q[1],
+    p[0]*q[3] + p[1]*q[2] - p[2]*q[1] + p[3]*q[0]
+  ];
+}
+function oMul(m1, m2, x, y){
+  const ac = qMul(m1, x[0], y[0]);
+  const db = qMul(m1, qConj(y[1]), x[1]);
+  const da = qMul(m1, y[1], x[0]);
+  const bc = qMul(m1, x[1], qConj(y[0]));
+  return [ac.map((v,i)=>v - m2*db[i]), da.map((v,i)=>v + bc[i])];
+}
+function oSub(x, y){
+  return [x[0].map((v,i)=>v-y[0][i]), x[1].map((v,i)=>v-y[1][i])];
+}
+function oNormSq(m1, m2, x){
+  const na = x[0][0]**2 + x[0][1]**2 + m1*(x[0][2]**2 + x[0][3]**2);
+  const nb = x[1][0]**2 + x[1][1]**2 + m1*(x[1][2]**2 + x[1][3]**2);
+  return na + m2*nb;
+}
+function basis(idx){
+  const v = [0,0,0,0,0,0,0,0]; v[idx] = 1;
+  return [v.slice(0,4), v.slice(4,8)];
+}
+function fmtOct(x){
+  const names = ['1','e₁','e₂','e₃','e₄','e₅','e₆','e₇'];
+  const flat = [...x[0], ...x[1]];
+  const parts = [];
+  flat.forEach((c, i) => {
+    if (Math.abs(c) > 1e-6) parts.push(`${c >= 0 && parts.length ? '+ ' : ''}${c.toFixed(2)} ${names[i]}`);
+  });
+  return parts.length ? parts.join(' ') : '0';
+}
+
+const cx = 280, cy = 215, R = 145;
+const nodes = {
+  1: [cx, cy - R],
+  2: [cx - R*Math.cos(Math.PI/6), cy + R*Math.sin(Math.PI/6)],
+  4: [cx + R*Math.cos(Math.PI/6), cy + R*Math.sin(Math.PI/6)],
+  3: [cx - 0.5*R*Math.cos(Math.PI/6), cy - 0.5*R*Math.sin(Math.PI/6)],
+  6: [cx, cy + R*Math.sin(Math.PI/6)],
+  5: [cx + 0.5*R*Math.cos(Math.PI/6), cy - 0.5*R*Math.sin(Math.PI/6)],
+  7: [cx, cy]
+};
+const fanoLines = [
+  [1,3,2], [2,6,4], [4,5,1], [1,7,6], [2,7,5], [4,7,3]
+];
+
+function setTriad(arr){ selected = arr; updateReadouts(); }
+
+fanoC.addEventListener('click', (ev) => {
+  const rect = fanoC.getBoundingClientRect();
+  const mx = (ev.clientX - rect.left) * (fanoC.width / rect.width);
+  const my = (ev.clientY - rect.top) * (fanoC.height / rect.height);
+  for (let k = 1; k <= 7; k++) {
+    const [nx, ny] = nodes[k];
+    if (Math.hypot(mx - nx, my - ny) < 24) {
+      selected.push(k);
+      if (selected.length > 3) selected.shift();
+      updateReadouts();
+      break;
+    }
+  }
+});
+
+document.getElementById('mu1').addEventListener('input', e => {
+  mu1 = parseFloat(e.target.value);
+  document.getElementById('mu1Val').textContent = (mu1>=0?'+':'') + mu1.toFixed(2);
+  updateReadouts();
+});
+document.getElementById('mu2').addEventListener('input', e => {
+  mu2 = parseFloat(e.target.value);
+  document.getElementById('mu2Val').textContent = (mu2>=0?'+':'') + mu2.toFixed(2);
+  updateReadouts();
+});
+
+function updateReadouts(){
+  const [i, j, k] = selected;
+  const ei = basis(i), ej = basis(j), ek = basis(k);
+  const lhs = oMul(mu1, mu2, oMul(mu1, mu2, ei, ej), ek);
+  const rhs = oMul(mu1, mu2, ei, oMul(mu1, mu2, ej, ek));
+  const assoc = oSub(lhs, rhs);
+  const nAssoc = oNormSq(1, 1, assoc);
+  document.getElementById('fanoReadout').innerHTML =
+    `Selected Triad: <b>(e${i}, e${j}, e${k})</b> &nbsp;|&nbsp; (e${i}·e${j})·e${k} = ${fmtOct(lhs)}<br>` +
+    `e${i}·(e${j}·e${k}) = ${fmtOct(rhs)}<br>` +
+    `Associator [e${i}, e${j}, e${k}] = <b style="color:${nAssoc>1e-6?'#f472b6':'#4ade80'}">${fmtOct(assoc)}</b> ` +
+    `(${nAssoc > 1e-6 ? 'Non-Associative Torsion Active!' : 'Associative Quaternionic Subalgebra'})`;
+
+  const regime = (mu1 > 0 && mu2 > 0) ? 'Division Octonion Sphere S⁷' :
+                 (Math.abs(mu1*mu2) < 1e-4) ? 'Degenerate Galilean Semi-Octonion Cone' :
+                 'Split-Octonion Pseudo-Hyperboloid O(4,4)';
+  document.getElementById('hopfReadout').innerHTML =
+    `Regime: <b>${regime}</b><br>` +
+    `Hopf Invariant: h₀² + μ₂ N_{μ₁}(h_quat) ≡ N_{μ₁,μ₂}(x)² &nbsp;|&nbsp; ` +
+    `6D Clifford Hinge S³(1/√2)×S³(1/√2): N_{1,-1}(x) = 0`;
+}
+
+function drawFano(){
+  fctx.clearRect(0, 0, fanoC.width, fanoC.height);
+  const incircleR = R * Math.sin(Math.PI/6);
+  fctx.strokeStyle = '#fbbf2488';
+  fctx.lineWidth = 2.2;
+  fctx.beginPath();
+  fctx.arc(cx, cy, incircleR, 0, Math.PI*2);
+  fctx.stroke();
+
+  fanoLines.forEach(([a,b,c]) => {
+    fctx.strokeStyle = '#38bdf866';
+    fctx.lineWidth = 2;
+    fctx.beginPath();
+    fctx.moveTo(nodes[a][0], nodes[a][1]);
+    fctx.lineTo(nodes[c][0], nodes[c][1]);
+    fctx.stroke();
+  });
+
+  for (let k = 1; k <= 7; k++) {
+    const [nx, ny] = nodes[k];
+    const isSel = selected.includes(k);
+    fctx.beginPath();
+    fctx.arc(nx, ny, isSel ? 20 : 16, 0, Math.PI*2);
+    fctx.fillStyle = isSel ? '#f472b6' : '#0f172a';
+    fctx.fill();
+    fctx.lineWidth = 2.5;
+    fctx.strokeStyle = isSel ? '#fff' : '#38bdf8';
+    fctx.stroke();
+    fctx.fillStyle = isSel ? '#080d1a' : '#e2e8f0';
+    fctx.font = 'bold 13px system-ui';
+    fctx.textAlign = 'center';
+    fctx.textBaseline = 'middle';
+    fctx.fillText('e' + k, nx, ny);
+  }
+}
+
+function drawHopf(){
+  hctx.clearRect(0, 0, hopfC.width, hopfC.height);
+  const w = hopfC.width, h = hopfC.height;
+  const nFibers = 14, ptsPerFiber = 64;
+  for (let f = 0; f < nFibers; f++) {
+    const eta = (f / nFibers) * Math.PI * 0.46 + 0.08;
+    const phiBase = (f / nFibers) * Math.PI * 2;
+    hctx.beginPath();
+    const hue = Math.round((f / nFibers) * 280 + 170) % 360;
+    hctx.strokeStyle = `hsla(${hue}, 88%, 64%, 0.78)`;
+    hctx.lineWidth = (Math.abs(eta - Math.PI/4) < 0.06) ? 2.8 : 1.4;
+    for (let s = 0; s <= ptsPerFiber; s++) {
+      const xi = (s / ptsPerFiber) * Math.PI * 2;
+      const ca = Math.cos(eta), sa = Math.sin(eta);
+      // Stereographic projection of S3xS3 slice modulated by (mu1, mu2)
+      const x0 = ca * Math.cos(xi + tAnim*0.6);
+      const x1 = ca * Math.sin(xi + tAnim*0.6);
+      const x2 = sa * Math.cos(phiBase - xi * (0.5 + 0.5*mu2));
+      const x3 = sa * Math.sin(phiBase + xi * (0.5 + 0.5*mu1));
+      const denom = 1.65 - 0.55 * x3;
+      const px = x0 / denom, py = x1 / denom, pz = x2 / denom;
+      const rotY = px * Math.cos(tAnim*0.4) + pz * Math.sin(tAnim*0.4);
+      const rotZ = -px * Math.sin(tAnim*0.4) + pz * Math.cos(tAnim*0.4);
+      const scale = 155 / (2.2 - 0.45 * rotZ);
+      const sx = w*0.5 + rotY * scale;
+      const sy = h*0.5 + py * scale;
+      if (s === 0) hctx.moveTo(sx, sy); else hctx.lineTo(sx, sy);
+    }
+    hctx.stroke();
+  }
+}
+
+function loop(){
+  tAnim += 0.018;
+  drawFano();
+  drawHopf();
+  requestAnimationFrame(loop);
+}
+updateReadouts();
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" width="1040" height="390">
+  <rect width="1040" height="390" rx="14" fill="#080e1d" stroke="#1e293b" stroke-width="2"/>
+  <text x="520" y="34" font-family="system-ui, Segoe UI, Arial, sans-serif" font-size="17" font-weight="bold" fill="#fbbf24" text-anchor="middle">
+    Six Practical Applications Unlocked by Parametric 8D Dipolar Octonion Geometry
+  </text>
+  <text x="520" y="54" font-family="system-ui, Segoe UI, Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">
+    From LLM weight compression and orbital mechanics to GPU shaders, strategic AI boards, and non-associative cryptography
+  </text>
+
+  <!-- Row 1: 3 Cards -->
+  <rect x="24" y="72" width="316" height="142" rx="10" fill="#0d172c" stroke="#22d3ee" stroke-width="1.6"/>
+  <text x="40" y="96" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#22d3ee">1. AI &amp; LLM Weight Quantization (E₈)</text>
+  <text x="40" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Densest 8D packing (Viazovska, 240 roots)</text>
+  <text x="40" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Branchless O(8) Conway–Sloane coset parity</text>
+  <text x="40" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• −13.98% lower MSE than scalar ℤ⁸ (INT4)</text>
+  <text x="40" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 16.67 Mvec/s (5.1× faster than codebook)</text>
+  <text x="40" y="198" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Module 11 · Shaders: oct8_e8_quantize</text>
+
+  <rect x="362" y="72" width="316" height="142" rx="10" fill="#0d172c" stroke="#34d399" stroke-width="1.6"/>
+  <text x="378" y="96" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#34d399">2. Planetary 6DoF Rigid Simulation</text>
+  <text x="378" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Dual Quats blow up: ‖q_d‖² = ¼‖t‖² ~ 3×10¹²</text>
+  <text x="378" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Compact Bi-Rotor on S³×S³ ⊂ S⁷ (N_{1,1} ≡ 1)</text>
+  <text x="378" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Zero trig, zero sqrt, exact Cayley decode</text>
+  <text x="378" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 199.08 Mpose/s (2.18× faster than SE(3))</text>
+  <text x="378" y="198" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 9, 10, 15 · Shaders: oct8_encode_6dof</text>
+
+  <rect x="700" y="72" width="316" height="142" rx="10" fill="#0d172c" stroke="#f472b6" stroke-width="1.6"/>
+  <text x="716" y="96" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#f472b6">3. Zero-NaN Light-Cone GPU Shaders</text>
+  <text x="716" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Split-octonion O(4,4) has 7D null cone N=0</text>
+  <text x="716" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• 192 of 240 E₈ roots sit directly on N_{1,-1}=0</text>
+  <text x="716" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• 0 / 10,000,000 NaN vs 2.5M naive failures</text>
+  <text x="716" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 813.29 Minv/s across GLSL/HLSL/WGSL/CUDA</text>
+  <text x="716" y="198" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 6, 8 · Shaders: dipolar_oct8_inv</text>
+
+  <!-- Row 2: 3 Cards -->
+  <rect x="24" y="230" width="316" height="142" rx="10" fill="#0d172c" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="40" y="254" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#38bdf8">4. 7D Cross Product (G₂) &amp; S⁷→S⁴ Hopf</text>
+  <text x="40" y="276" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Cross products exist ONLY in dim 0, 1, 3, 7</text>
+  <text x="40" y="296" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Exact Lagrange law in all signatures (μ₁, μ₂)</text>
+  <text x="40" y="316" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Right-S³ Yang–Mills instanton gauge invariance</text>
+  <text x="40" y="336" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 6th-order Stumpff geodesic norm preservation</text>
+  <text x="40" y="356" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 5, 7, 15 · Shaders: oct8_cross7</text>
+
+  <rect x="362" y="230" width="316" height="142" rx="10" fill="#0d172c" stroke="#a78bfa" stroke-width="1.6"/>
+  <text x="378" y="254" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#a78bfa">5. 64D (8×8) Strategic Game Manifolds</text>
+  <text x="378" y="276" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• 8 ranks × 8D octonions = 64D board tensor</text>
+  <text x="378" y="296" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Unit rank plies preserve exact 64D board energy</text>
+  <text x="378" y="316" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Associator [A,B,C] measures 3-ply pin/X-ray</text>
+  <text x="378" y="336" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• Exact move-order polarization law certified</text>
+  <text x="378" y="356" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 4, 12 · Demo Lab 03</text>
+
+  <rect x="700" y="230" width="316" height="142" rx="10" fill="#0d172c" stroke="#fbbf24" stroke-width="1.6"/>
+  <text x="716" y="254" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#fbbf24">6. Moufang Cryptography &amp; 16D Shield</text>
+  <text x="716" y="276" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Associative rounds collapse: k₂(k₁m)=(k₂k₁)m</text>
+  <text x="716" y="296" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Octonions block linear multi-round key collapse</text>
+  <text x="716" y="316" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Exact bilateral wrap: D_k((k*m)*k) = N(k)² m</text>
+  <text x="716" y="336" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 16D Sedenion Moreno zero-divisor protection</text>
+  <text x="716" y="356" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 13, 14 · Shaders: oct8_moufang_enc</text>
+</svg>

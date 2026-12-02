@@ -1,0 +1,5 @@
+lean_project/.lake/
+__pycache__/
+*.pyc
+*.exe
+*.obj

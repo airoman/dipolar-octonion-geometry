@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\OO}{\mathbb{O}}
+\newcommand{\SSed}{\mathbb{S}}
+\newcommand{\ImO}{\operatorname{Im}\OO}
+
+\title{\textbf{Parametric Octonionic Phase Geometry, the 6D Clifford Hinge $S^3 \times S^3 \subset S^7$, $E_8$ Light-Cone Stratification, and Dipolar Resolution of Non-Associative Singularities}}
+
+\author{
+  Mariano Mart\'in Ram\'irez Tamayo\\
+  \small Independent Researcher \quad|\quad ORCID: \href{https://orcid.org/0009-0005-6194-1845}{0009-0005-6194-1845}\\
+  \small Formal Verification \& Companion Code: \url{https://github.com/airoman/dipolar-octonion-geometry}
+}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+By Hurwitz's composition theorem, the 8-dimensional octonions $\OO$ represent the maximal normed division algebra over $\R$, sacrificing associativity in exchange for the three Moufang loop identities, the canonical 7-dimensional vector cross product, the maximal sphere Hopf fibration $S^3 \hookrightarrow S^7 \to S^4$, and the 240-root $E_8$ lattice packing. Yet deploying octonionic and split-octonionic geometry in high-throughput numerical computing faces three classical barriers: (i) catastrophic division-by-zero blow-up along the 7-dimensional split-octonionic null cone $N_{1,-1}(x) = 0$; (ii) unbounded dual-part norm growth $\|q_d\|^2 = \frac{1}{4}\|t\|^2$ in dual-quaternion $\mathrm{SE}(3)$ kinematics at planetary coordinate scales; and (iii) loss of norm multiplicativity upon doubling to 16-dimensional sedenions $\SSed$, where Euclidean unit zero divisors emerge.
+
+In this paper we construct and machine-verify in \textbf{Lean~4} (Mathlib4, \textbf{16 modules, zero \texttt{sorry}}) the two-parameter octonionic composition family $\OO(\mu_1, \mu_2)$ unifying division octonions $\OO(+1,+1)$, degenerate Galilean semi-octonions $\OO(\mu_1,0)$, and Zorn split-octonions $\OO(+1,-1)$. First, we prove the \textbf{6D Clifford Hinge Theorem}: on $S^7$, the phase-modulated norm satisfies $N_{1,\cos\vartheta}(x) = \cos^2(\vartheta/2)$ for $\sin(\vartheta/2)\neq 0$ if and only if $x$ lies on the balanced product $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) = S^7 \cap \{N_{1,-1}(x) = 0\}$. Second, we prove the \textbf{$E_8$ Split Light-Cone Stratification}: exactly \textbf{192 of the 240 minimal roots of $E_8$ (80\%)} lie identically on the split-octonionic null cone $N_{1,-1}(r) = 0$, flanked by two dual 24-cell $D_4$ shells ($24 + 192 + 24 = 240$). Third, we lift non-associative division across the split null cone via the branchless \textbf{Dipolar Octonion Regularizer} $\operatorname{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}$, proving global boundedness $\le \frac{1}{2\varepsilon}$ and exact non-associative Moufang right cancellation $(xy)\operatorname{inv}_\varepsilon(y) + r_\varepsilon(y)x = x$. Fourth, we construct a zero-trigonometry compact 6DoF bi-rotor on $S^3 \times S^3 \subset S^7$, an $O(8)$ Conway--Sloane $E_8$ vector quantizer, a 64-dimensional ($\OO \otimes \R^8$) strategic associator law, a bilateral non-associative Moufang cipher, and a 16D sedenion dipolar shield across Moreno zero divisors. Across 10-million-element C++17 benchmarks, the $E_8$ quantizer achieves $-13.98\%$ lower MSE than $\Z^8$ at $16.67\text{ Mvec/s}$ ($5.1\times$ faster than 241-root codebook lookup), compact $S^3\times S^3$ 6DoF reaches $199.08\text{ Mpose/s}$ ($2.18\times$ faster than trigonometric dual quaternions with zero planetary norm blow-up), and dipolar inversion sustains $813.29\text{ Minv/s}$ with $0/10^7$ \texttt{NaN}s.
+\end{abstract}
+
+\section{Introduction}
+\subsection*{Background: High-Performance GPU Computing Without Branch Divergence}
+Before entering the octonionic formalism, it is helpful to state plainly the practical problem that motivates this work. Modern GPUs (32-lane SIMT warps and 64-lane wavefronts in Vulkan, DirectX~12, WebGPU, and CUDA) and wide-SIMD CPUs achieve massive throughput in 3D simulation, open-world game engines, robotics, and neural inference only when every lane executes identical arithmetic instructions in lockstep. Whenever high-dimensional pipelines encounter division singularities on null cones ($N_{1,-1}(x)=0$), planetary-scale 6DoF coordinate blow-up ($\|t\| \sim 10^6\text{ m}$), or cache-thrashing codebook lookups in LLM quantization, traditional implementations insert conditional guards (\texttt{if (abs(N) < eps)}), \texttt{sqrt}/trigonometric SFU calls, or branching table lookups. On contemporary GPUs, divergent \texttt{if}-branches serialize entire warps, stall pipelines, and still leak \texttt{NaN}/\texttt{Inf} faults along singular hypersurfaces.
+
+\textbf{Dipolar Mathematics} resolves this bottleneck with 100\% algebraic exactness: replacing singular division $\bar{x}/N(x)$ with the smooth dipolar kernel $\operatorname{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}$ (whose companion residual $r_\varepsilon(x) = \frac{\varepsilon^2}{N(x)^2+\varepsilon^2}$ preserves exact conservation) and replacing trigonometric exponentials with rational Cayley maps eliminates every branch and \texttt{sqrt} call. By machine-checking all 16 modules in \textbf{Lean~4} as the 8D--16D pillar of the unified \texttt{dipolar-geometry} archive (\url{https://github.com/airoman/dipolar-geometry}), high-performance techniques forged for GPU shaders, planetary 6DoF engines, and AI quantization become rigorously certified theorems for pure algebra, gauge physics, and cryptography.
+
+\paragraph{Why Go Beyond \texttt{Vector3}, Euler Angles, and Quaternions?}
+In videogames, physics engines, and 2D/3D computer graphics, 3-component vectors (\texttt{Vector3}) and 4-component unit quaternions ($\HH$) are the undisputed industry standard. Even 4D quaternions already feel less intuitive to human designers than classical $360^\circ$ 3D Euler angles (\texttt{pitch, yaw, roll}), earning their place only because they banish $\pm 90^\circ$ gimbal lock and compose smoothly in a single 4-float SIMD register. Consequently, stepping up to an 8-float, non-associative algebra like octonions naturally sounds intimidating---and superficially suboptimal---for spatial tasks already understood in 3 or 4 components. Crucially, \textbf{8D octonions do not replace \texttt{Vector3} or \texttt{Quaternion} for ordinary local 3D rotations}; rather, they become optimal precisely when a problem couples two 4D spaces or 8-wide blocks where 3D/4D structures hit fundamental mathematical or floating-point walls: (i) coupling 3D rotation with planetary-scale 3D translation on $S^3\times S^3 \subset S^7$ without Dual-Quaternion FP32 norm blow-up; (ii) quantizing 8-weight LLM blocks simultaneously on the optimal $E_8$ lattice ($-13.98\%$ lower MSE than scalar rounding with zero lookup tables); and (iii) encoding $8\times 8 = 64\mathrm{D}$ strategic game manifolds (\emph{Manifold Chess}), where associative matrices erase 3-ply move-order interference ($(AB)C = A(BC)$) whereas the octonionic Associator $[A,B,C]$ captures tactical pins, X-rays, and non-collapsible state ratchets directly.
+
+Across modern geometry, physics, and high-dimensional machine learning, 8-dimensional octonionic structures occupy an exceptional apex~\cite{hurwitz1898,baez2002,conway2003}. Hurwitz's 1898 theorem establishes that real normed composition algebras satisfying $N(xy) = N(x)N(y)$ exist exclusively in dimensions $1, 2, 4, 8$~\cite{hurwitz1898,dickson1919}. At dimension $8$:
+\begin{enumerate}
+  \item Non-trivial bilinear vector cross products $u \times v$ obeying orthogonality and the Lagrange norm identity exist only in dimensions $0, 1, 3, 7$, with the 7D cross product induced directly by $\ImO$ and stabilized by the exceptional Lie group $G_2 = \operatorname{Aut}(\OO)$~\cite{brown1967,harvey1982}.
+  \item Adams' Hopf invariant one theorem implies that parallelizable spheres ($S^0, S^1, S^3, S^7$) and division-algebraic sphere fibrations culminate in the octonionic Hopf fibration $S^3 \hookrightarrow S^7 \to S^4$~\cite{hopf1935,adams1960}.
+  \item Coxeter's integral octonions (Cayley--Dickson octavians) generate the 240 minimal roots of the $E_8$ lattice~\cite{coxeter1946,conway1999}, proved by Viazovska~\cite{viazovska2017} to be the uniquely densest sphere packing in $\R^8$ and recently adopted for state-of-the-art 2-bit/4-bit large language model weight quantization (e.g.\ QuIP\#~\cite{tseng2024}).
+\end{enumerate}
+
+Despite this mathematical richness, practical numerical algorithms rarely exploit octonions directly due to three fundamental obstacles:
+\begin{itemize}
+  \item \textbf{Non-Associative Parenthesization Hazards:} Because $(xy)z \neq x(yz)$ in general, naive associative matrix idioms, multi-round key composition, and standard linear-algebraic inverse cancellation break unless carefully reformulated through \emph{alternativity} and \emph{Moufang loop identities}~\cite{moufang1935,schafer1966}.
+  \item \textbf{Split-Octonion Null-Cone Singularities:} In Zorn's split-octonion algebra $\widetilde{\OO} \cong \OO(1,-1)$~\cite{zorn1931} (governing $(4,4)$ ultrahyperbolic geometry and conformal/twistor physics), the isotropic light-cone $N_{1,-1}(x) = N_1(a) - N_1(b) = 0$ is a 7-dimensional singular hypersurface where $x^{-1} = \bar{x}/N(x)$ overflows to \texttt{NaN}/\texttt{Inf}.
+  \item \textbf{Unbounded Dual-Quaternion Drift \& the 16D Sedenion Wall:} In 6DoF rigid kinematics, dual quaternions $q_r + \varepsilon q_d$ ($q_d = \frac{1}{2}tq_r$)~\cite{clifford1873,kavan2008} exhibit unbounded dual norm $\|q_d\|^2 = \frac{1}{4}\|t\|^2$, degrading floating-point conditioning at $10^6\text{ m}$ world horizons. Conversely, attempting to extend normed composition to 16 dimensions via Cayley--Dickson doubling yields sedenions $\SSed$, where Moreno~\cite{moreno1998} classified non-trivial Euclidean zero divisors ($uv = 0$ with $\|u\|=\|v\|=1$).
+\end{itemize}
+
+\subsection{Geometric Intuition: The Cayley--Dickson Dimensional Ladder and Six Practical Applications}
+To orient readers across applied mathematics, machine learning, graphics, and physics, recall how each doubling in the Cayley--Dickson tower trades one classical algebraic symmetry to unlock higher-dimensional geometry: (i) $1\text{D}\;\R \to 2\text{D}\;\mathbb{C}$ sacrifices total ordering to gain planar phase rotations on $S^1$; (ii) $2\text{D}\;\mathbb{C} \to 4\text{D}\;\HH(\mu)$ sacrifices commutativity ($ij = -ji$) to gain gimbal-lock-free 3D rotations and Lorentz boosts hinged on $\mathbb{T}^2 \subset S^3$; and (iii) $4\text{D}\;\HH(\mu) \to 8\text{D}\;\OO(\mu_1,\mu_2)$ sacrifices full associativity ($(xy)z \neq x(yz)$) while preserving universal 8-square norm multiplicativity and the three Moufang loop identities, reaching Hurwitz's absolute ceiling before $16\text{D}$ sedenions $\SSed$ encounter Euclidean zero divisors ($UV = 0$).
+
+Throughout this paper, we systematically connect each algebraic theorem to six concrete engineering and scientific applications:
+\begin{enumerate}
+  \item \textbf{AI \& LLM Weight Quantization ($E_8$, Section~\ref{sec:e8}):} Table-free $O(8)$ Conway--Sloane projection onto the 240-root $E_8$ lattice ($-13.98\%$ lower MSE than scalar $\Z^8$ at $16.67\text{ Mvec/s}$, $5.1\times$ faster than 241-codebook search).
+  \item \textbf{Planetary \& Aerospace 6DoF Rigid Simulation (Section~\ref{sec:6dof}):} Compact zero-trigonometry bi-rotors on $S^3\times S^3 \subset S^7$ eliminating dual-quaternion norm explosion $\|q_d\|^2 = \frac{1}{4}\|t\|^2$ at $10^6\text{ m}$ ($199.08\text{ Mpose/s}$, $2.18\times$ faster than trigonometric $\mathrm{SE}(3)$).
+  \item \textbf{Zero-\texttt{NaN} Light-Cone GPU Shaders (Section~\ref{sec:dipolar}):} Branchless dipolar inversion across the 7D split-octonionic null cone $N_{1,-1}(x)=0$ ($0/10^7$ \texttt{NaN}s at $813.29\text{ Minv/s}$).
+  \item \textbf{7D Cross Product ($G_2$) \& $S^7 \to S^4$ Gauge Physics (Sections~\ref{sec:algebra}--\ref{sec:clifford}):} Parametric 7D Lagrange identity, right-$S^3$ instanton gauge invariance, and 6th-order Stumpff geodesic transport.
+  \item \textbf{64D ($8\times 8$) Strategic Tensor Manifolds \& Manifold Chess (Section~\ref{sec:sedenions}):} Exact 64D rank-operator energy isometry paired with 3-ply tactical pin/X-ray Associator interference.
+  \item \textbf{Non-Associative Moufang State Ratchets, Cryptography \& 16D Sedenion Shield (Section~\ref{sec:sedenions}):} Multi-round move/key non-collapsibility, bilateral Moufang encryption $E_k(m)=(km)k$, and bounded 16D regularization across Moreno zero divisors.
+\end{enumerate}
+
+\subsection{Technical Contributions and Paper Organization}
+Extending the 4D phase-modulated coquaternion framework $\HH(\mu)$, we establish a unified, zero-\texttt{NaN}, zero-trigonometry 8D/16D computational geometry:
+\begin{enumerate}
+  \item \textbf{Parametric Composition Family $\OO(\mu_1, \mu_2)$ \& Oriented Fano Plane (Section~\ref{sec:algebra}):} We formalize two-parameter Cayley--Dickson doubling over $\HH(\mu_1)$, proving universal Degen--Zorn 8-square norm multiplicativity, all three Moufang identities, trilinear skew-symmetry of the associator $[x,y,z]$, and the parametric 7D cross-product Lagrange law across all $(\mu_1,\mu_2)\in\R^2$.
+  \item \textbf{Higher 6D Clifford Hinge $S^3\times S^3 \subset S^7$ \& Parametric Hopf Map (Section~\ref{sec:clifford}):} We prove that $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2})$ is the universal half-angle hinge between $S^7$ and the split-octonion light-cone, construct an $S^3$-steered family of orthogonal split-octonion idempotents, and prove $S^3$-gauge invariance of $S^7 \to S^4$.
+  \item \textbf{Dipolar Light-Cone Regularizer \& Non-Associative Moufang Cancellation (Section~\ref{sec:dipolar}):} We prove that $\operatorname{inv}_\varepsilon(y) = \frac{N(y)}{N(y)^2+\varepsilon^2}\bar{y}$ obeys $|\text{scale}|\le\frac{1}{2\varepsilon}$ and exact non-associative right cancellation $(xy)\operatorname{inv}_\varepsilon(y) + \frac{\varepsilon^2}{N(y)^2+\varepsilon^2}x = x$ without associativity.
+  \item \textbf{$E_8$ 240-Root Light-Cone Stratification \& $O(8)$ Conway--Sloane Quantizer (Section~\ref{sec:e8}):} We machine-check all 240 $E_8$ minimal roots and prove that $192/240$ ($80\%$) reside on the split-octonion null cone $N_{1,-1}=0$.
+  \item \textbf{Zero-Trig Compact 6DoF Bi-Rotors, 64D Strategic Associators, Moufang Ciphers \& 16D Sedenion Shield (Sections~\ref{sec:6dof}--\ref{sec:sedenions}):} We resolve dual-quaternion planetary drift on $S^3\times S^3 \subset S^7$, prove the 64D tactical associator polarization law and bilateral Moufang cipher bijection, and prove bounded 16D dipolar regularization across explicit Euclidean sedenion zero divisors.
+\end{enumerate}
+All 16 formal modules are machine-verified in Lean~4 v4.36.0 with zero \texttt{sorry} axioms (Section~\ref{sec:benchmarks}).
+
+\section{The Parametric Octonionic Composition Family \texorpdfstring{$\OO(\mu_1, \mu_2)$}{O(mu1, mu2)}}\label{sec:algebra}
+Let $\HH(\mu_1)$ denote the 4-dimensional phase-modulated quaternion algebra of elements $p = (p_w, p_x, p_y, p_z) \in \R^4$ with conjugate $\bar{p} = (p_w, -p_x, -p_y, -p_z)$, quadratic norm $N_{\mu_1}(p) = (p_w^2 + p_x^2) + \mu_1(p_y^2 + p_z^2)$, and associative product:
+\begin{equation}\label{eq:quat4_mul}
+  p \cdot_{\mu_1} q = \begin{pmatrix}
+    p_w q_w - p_x q_x - \mu_1(p_y q_y + p_z q_z)\\
+    p_w q_x + p_x q_w + \mu_1(p_y q_z - p_z q_y)\\
+    p_w q_y - p_x q_z + p_y q_w + p_z q_x\\
+    p_w q_z + p_x q_y - p_y q_x + p_z q_w
+  \end{pmatrix}.
+\end{equation}
+
+\begin{definition}[Parametric Cayley--Dickson Octonion Algebra $\OO(\mu_1, \mu_2)$]
+For real phase moduli $\mu_1, \mu_2 \in \R$, $\OO(\mu_1, \mu_2) = \HH(\mu_1) \oplus \HH(\mu_1)\ell$ consists of pairs $x = (a, b)$ with $a, b \in \HH(\mu_1)$, equipped with involution $\bar{x} = (\bar{a}, -b)$, quadratic norm
+\begin{equation}\label{eq:oct_norm}
+  N_{\mu_1,\mu_2}(x) = N_{\mu_1}(a) + \mu_2 N_{\mu_1}(b),
+\end{equation}
+and Cayley--Dickson multiplication
+\begin{equation}\label{eq:oct_mul}
+  (a, b) *_{\mu_1,\mu_2} (c, d) = \bigl(a \cdot_{\mu_1} c - \mu_2 (\bar{d} \cdot_{\mu_1} b),\;\; d \cdot_{\mu_1} a + b \cdot_{\mu_1} \bar{c}\bigr).
+\end{equation}
+\end{definition}
+
+Setting $(\mu_1,\mu_2) = (+1,+1)$ yields Graves--Cayley division octonions $\OO$ (signature $(8,0)$); $(\mu_1,\mu_2) = (+1,-1)$ or $(-1,\pm 1)$ yields Zorn's split-octonions $\widetilde{\OO}$ (neutral signature $(4,4)$); and $\mu_2 = 0$ yields degenerate Galilean semi-octonions $\OO_0$. Writing the canonical basis $e_0 = 1$ and $e_1,\dots,e_7$, their parametric squares obey $e_1^2 = -1$, $e_2^2 = e_3^2 = -\mu_1$, $e_4^2 = e_5^2 = -\mu_2$, and $e_6^2 = e_7^2 = -\mu_1\mu_2$, while the seven associative subalgebra lines of the oriented Fano projective plane $\mathrm{PG}(2,2)$ satisfy $e_1 e_2 = e_3$, $e_1 e_4 = e_5$, $e_1 e_7 = e_6$, $e_2 e_4 = e_6$, $e_2 e_5 = e_7$, $e_3 e_4 = e_7$, and $e_3 e_6 = \mu_1 e_5$ (Figure~\ref{fig:fano_hinge}a).
+
+\begin{theorem}[Universal 8-Square Composition \& Moufang Loop Identities]\label{thm:moufang}
+For all $\mu_1, \mu_2 \in \R$ and all $x, y, z \in \OO(\mu_1, \mu_2)$ (omitting subscripts on $*$):
+\begin{enumerate}
+  \item \textbf{Conjugation \& Quadratic Trace:} $\overline{x * y} = \bar{y} * \bar{x}$ and $x * \bar{x} = \bar{x} * x = N_{\mu_1,\mu_2}(x)\,e_0$.
+  \item \textbf{Degen--Zorn 8-Square Multiplicativity:} $N_{\mu_1,\mu_2}(x * y) = N_{\mu_1,\mu_2}(x)\,N_{\mu_1,\mu_2}(y)$.
+  \item \textbf{Alternativity \& Flexibility:} $x*(x*y) = (x*x)*y$, $(y*x)*x = y*(x*x)$, and $(x*y)*x = x*(y*x)$.
+  \item \textbf{Three Moufang Identities:}
+  \begin{align}
+    x * (y * (x * z)) &= ((x * y) * x) * z, \quad
+    ((z * x) * y) * x = z * (x * (y * x)), \nonumber\\
+    (x * y) * (z * x) &= x * ((y * z) * x). \label{eq:moufang}
+  \end{align}
+  \item \textbf{Exact Conjugate Cancellation:} $(x * y) * \bar{y} = N_{\mu_1,\mu_2}(y)\,x$ and $\bar{x} * (x * y) = N_{\mu_1,\mu_2}(x)\,y$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expanding~\eqref{eq:oct_mul} over the four real components of $a,b,c,d \in \HH(\mu_1)$ reduces each identity to a polynomial identity over the commutative ring $\R[\mu_1,\mu_2]$, certified formally in \texttt{ParametricOctonionAlgebra.lean} and \texttt{MoufangIdentitiesAndAlternativity.lean}.
+\end{proof}
+
+\begin{proposition}[Associator Torsion \& Canonical 7D Cross Product]\label{prop:cross7}
+Define the associator $[x,y,z] = (x*y)*z - x*(y*z)$ and, on the 7D pure-imaginary subspace $\ImO(\mu_1,\mu_2) = \{u : u_{a,w}=0\}$, the commutator cross product $u \times_7 v = \frac{1}{2}(u*v - v*u)$. Then for all $\mu_1,\mu_2 \in \R$:
+\begin{enumerate}
+  \item $\operatorname{Re}([x,y,z]) = 0$, $[x,y,z]$ is completely skew-symmetric under argument transpositions, and on the non-collinear Fano triple $(e_1,e_2,e_4)$ one has $[e_1,e_2,e_4] = 2e_7 \neq 0$.
+  \item For all $u, v \in \ImO(\mu_1,\mu_2)$, $u \times_7 v \in \ImO(\mu_1,\mu_2)$ satisfies $\langle u\times_7 v, u\rangle_{\mu_1,\mu_2} = \langle u\times_7 v, v\rangle_{\mu_1,\mu_2} = 0$ and the \textbf{7D Parametric Lagrange Identity}:
+  \begin{equation}\label{eq:lagrange7}
+    N_{\mu_1,\mu_2}(u \times_7 v) + \langle u, v\rangle_{\mu_1,\mu_2}^2 = N_{\mu_1,\mu_2}(u)\,N_{\mu_1,\mu_2}(v).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_fano_plane_and_6d_clifford_hinge.pdf}
+  \caption{(a) Oriented Fano projective plane $\mathrm{PG}(2,2)$ encoding the 7 associative subalgebras of $\OO(\mu_1,\mu_2)$ and non-collinear associator torsion $[e_1,e_2,e_4] = +2e_7$. (b) Higher 6D Clifford Hinge $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) = S^7 \cap \{N_{1,-1}(x)=0\}$ and bounded Dipolar Octonion Regularizer across the split light-cone.}
+  \label{fig:fano_hinge}
+\end{figure}
+
+\section{The 6D Clifford Hinge \texorpdfstring{$S^3 \times S^3 \subset S^7$}{S3 x S3 subset S7} and \texorpdfstring{$S^7 \to S^4$}{S7 -> S4} Hopf Fibration}\label{sec:clifford}
+In 4D phase-modulated coquaternions $\HH(\cos\theta)$, the 2D Clifford Torus $\mathbb{T}^2 = S^1(1/\sqrt{2}) \times S^1(1/\sqrt{2}) \subset S^3$ forms the universal locus where $N_{\cos\theta}(q) = \cos^2(\theta/2)$. We now establish its 8-dimensional generalization.
+
+\begin{theorem}[Higher 6D Clifford Hinge on $S^7$]\label{thm:clifford6d}
+Let $x = (a, b) \in S^7 \subset \OO(1,1)$, so $N_1(a) + N_1(b) = 1$, and parameterize the secondary phase modulus as $\mu_2 = \cos\vartheta$. Whenever $\sin(\vartheta/2) \neq 0$:
+\begin{equation}\label{eq:clifford6d}
+  N_{1,\cos\vartheta}(x) = \cos^2\left(\frac{\vartheta}{2}\right)
+  \;\Longleftrightarrow\;
+  N_1(a) = \frac{1}{2} \;\wedge\; N_1(b) = \frac{1}{2}
+  \;\Longleftrightarrow\;
+  x \in S^7 \cap \{N_{1,-1}(x) = 0\}.
+\end{equation}
+Moreover, for every unit quaternion $u \in S^3 \subset \HH(1)$, the steered split-octonion elements $e_\pm(u) = (\frac{1}{2}e_0, \pm\frac{1}{2}u) \in \OO(1,-1)$ form a complete orthogonal idempotent decomposition: $e_\pm(u)^2 = e_\pm(u)$, $e_+(u) + e_-(u) = 1$, $e_+(u)*_{1,-1} e_-(u) = 0$, and $N_{1,-1}(e_+(u)) = 0$.
+\end{theorem}
+\begin{proof}
+Substituting $\cos\vartheta = 1 - 2\sin^2(\vartheta/2)$ and $N_1(a) = 1 - N_1(b)$ into $N_{1,\cos\vartheta}(x) - \cos^2(\vartheta/2)$ yields $\sin^2(\vartheta/2)(1 - 2N_1(b)) = 0$. Since $\sin(\vartheta/2) \neq 0$, $N_1(b) = 1/2$ and $N_1(a) = 1/2$. Formalized in \texttt{HigherCliffordS3xS3HingeOnS7.lean}.
+\end{proof}
+
+\begin{theorem}[Parametric Octonionic Hopf Fibration $S^3 \hookrightarrow S^7 \to S^4$]\label{thm:hopf}
+Define the 5-coordinate quadratic map $\mathcal{H}_{\mu_1,\mu_2}(a,b) = \bigl(h_0,\; h_{\mathrm{quat}}\bigr) \in \R \times \HH(\mu_1) \cong \R^5$ by
+\begin{equation}
+  h_0 = N_{\mu_1}(a) - \mu_2 N_{\mu_1}(b), \qquad h_{\mathrm{quat}} = 2\,(a \cdot_{\mu_1} \bar{b}).
+\end{equation}
+Then for all $\mu_1,\mu_2 \in \R$ and $x=(a,b)\in\OO(\mu_1,\mu_2)$:
+\begin{enumerate}
+  \item \textbf{Exact 5-Coordinate Sphere/Hyperboloid Law:} $h_0^2 + \mu_2 N_{\mu_1}(h_{\mathrm{quat}}) = N_{\mu_1,\mu_2}(x)^2$.
+  \item \textbf{Non-Abelian Right $S^3$ Fiber Gauge Invariance:} For any $u \in \HH(\mu_1)$ with $N_{\mu_1}(u) = 1$, the diagonal right action $(a,b) \triangleleft u = (a\cdot_{\mu_1} u,\; b\cdot_{\mu_1} u)$ leaves $\mathcal{H}_{\mu_1,\mu_2}$ identically invariant: $\mathcal{H}_{\mu_1,\mu_2}(x \triangleleft u) = \mathcal{H}_{\mu_1,\mu_2}(x)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Dipolar Regularization Across the 7D Split Null Cone}\label{sec:dipolar}
+In $\OO(\mu_1,\mu_2)$ with $\mu_1 < 0$ or $\mu_2 < 0$, the null cone $\mathcal{C}_0 = \{x : N_{\mu_1,\mu_2}(x) = 0\}$ is a non-trivial 7-dimensional cone containing the entire 6D Clifford Hinge $S^3(1/\sqrt{2})\times S^3(1/\sqrt{2})$. Classical Cayley--Dickson inversion $x^{-1} = \bar{x}/N(x)$ fails catastrophically on and near $\mathcal{C}_0$.
+
+\begin{theorem}[8D Dipolar Regularizer \& Non-Associative Moufang Cancellation]\label{thm:dipolar_oct}
+For any regularization dip $\varepsilon > 0$ and $x \in \OO(\mu_1,\mu_2)$, define the branchless Dipolar Octonion Inverse:
+\begin{equation}\label{eq:dipolar_inv}
+  \operatorname{inv}_\varepsilon(x) = s_\varepsilon(x)\,\bar{x}, \qquad
+  s_\varepsilon(x) = \frac{N_{\mu_1,\mu_2}(x)}{N_{\mu_1,\mu_2}(x)^2 + \varepsilon^2}, \qquad
+  r_\varepsilon(x) = \frac{\varepsilon^2}{N_{\mu_1,\mu_2}(x)^2 + \varepsilon^2}.
+\end{equation}
+Then across all $\mu_1,\mu_2 \in \R$ and all $x, y \in \OO(\mu_1,\mu_2)$:
+\begin{enumerate}
+  \item \textbf{Global Uniform Bound (Zero \texttt{NaN}):} $|s_\varepsilon(x)| \le \frac{1}{2\varepsilon}$, with $\operatorname{inv}_\varepsilon(x) = 0$ smoothly on $\mathcal{C}_0$.
+  \item \textbf{Tikhonov Partition of Unity:} $x * \operatorname{inv}_\varepsilon(x) + r_\varepsilon(x)\,e_0 = e_0$.
+  \item \textbf{Exact Non-Associative Right Cancellation:} Even though $(x*y)*\bar{y} \neq x*(y*\bar{y})$ would fail in a generic non-associative algebra, octonionic alternativity enforces exact cancellation for \emph{all} $x, y$:
+  \begin{equation}\label{eq:moufang_cancel}
+    (x * y) * \operatorname{inv}_\varepsilon(y) + r_\varepsilon(y)\,x = x.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By $(|N| - \varepsilon)^2 \ge 0$, $2\varepsilon|N| \le N^2 + \varepsilon^2$, yielding $|s_\varepsilon(x)| \le 1/(2\varepsilon)$. For~\eqref{eq:moufang_cancel}, real scalar homogeneity gives $(x*y)*\operatorname{inv}_\varepsilon(y) = s_\varepsilon(y)((x*y)*\bar{y})$. Applying Theorem~\ref{thm:moufang}(5), $(x*y)*\bar{y} = N(y)x$, whence $s_\varepsilon(y)N(y)x + r_\varepsilon(y)x = \frac{N(y)^2+\varepsilon^2}{N(y)^2+\varepsilon^2}x = x$ (\texttt{DipolarOctonionLightConeRegularizer.lean}).
+\end{proof}
+
+\section{The 240-Root \texorpdfstring{$E_8$}{E8} Lattice, Light-Cone Stratification, and \texorpdfstring{$O(8)$}{O(8)} Quantization}\label{sec:e8}
+In Euclidean $\OO(1,1) \cong \R^8$, the $E_8$ lattice $\Lambda_{E_8} = D_8 \cup (D_8 + \frac{1}{2}\mathbf{1}_8)$ (where $D_8 = \{z \in \Z^8 : \sum_{i=0}^7 z_i \equiv 0 \pmod 2\}$) has unit covolume $\det(\Lambda_{E_8}) = 1$ and $240$ minimal roots of squared norm $N_{1,1}(r) = 2$:
+\begin{itemize}
+  \item \textbf{112 Type-I ($D_8$) Integer Roots:} $\pm e_i \pm e_j$ for $0 \le i < j \le 7$ ($\binom{8}{2}\times 4 = 112$).
+  \item \textbf{128 Type-II Spinor Roots:} $\frac{1}{2}(\pm 1, \pm 1, \pm 1, \pm 1, \pm 1, \pm 1, \pm 1, \pm 1)$ with an even number of minus signs ($2^7 = 128$).
+\end{itemize}
+
+\begin{theorem}[$E_8$ Split-Octonion Light-Cone Stratification ($24 + 192 + 24 = 240$)]\label{thm:e8_strat}
+Evaluating the split-octonion quadratic form $N_{1,-1}(a,b) = N_1(a) - N_1(b)$ across all $240$ minimal roots of $\Lambda_{E_8}$ partitions the $E_8$ kissing shell into three exact strata (Figure~\ref{fig:e8_quant}a):
+\begin{enumerate}
+  \item \textbf{192 Null-Cone / Clifford Hinge Roots ($80\%$ of $E_8$):} All $128$ Type-II spinor roots ($N_1(a)=N_1(b)=1$) together with all $64$ mixed $D_4 \times D_4$ Type-I roots ($i\in\{0..3\}, j\in\{4..7\}$) satisfy $N_{1,-1}(r) = 0$ identically! Rescaled by $1/\sqrt{2}$, these $192$ roots lie directly on the 6D Clifford Hinge $S^3(1/\sqrt{2})\times S^3(1/\sqrt{2}) \subset S^7$.
+  \item \textbf{48 Dual 24-Cell ($D_4$) Shells ($20\%$ of $E_8$):} Exactly $24$ roots satisfy $N_{1,-1}(r) = +2$ ($i,j\in\{0..3\}$) and $24$ roots satisfy $N_{1,-1}(r) = -2$ ($i,j\in\{4..7\}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_e8_240_roots_and_quantization.pdf}
+  \caption{(a) Petrie projection of all 240 minimal roots of $E_8$ onto the Coxeter plane, colored by split-octonion light-cone shells ($192$ null roots at $N_{1,-1}=0$ in blue, $24+24$ dual $D_4$ 24-cells in amber/magenta). (b) Empirical 10M-vector quantization distortion and throughput comparing scalar $\Z^8$, 241-codebook search, and the exact $O(8)$ Conway--Sloane $E_8$ quantizer.}
+  \label{fig:e8_quant}
+\end{figure}
+
+For real-time GPU/SIMD compression of 8D octonion states and neural weights, Algorithm~1 implements the exact Conway--Sloane~\cite{conway1999} nearest-lattice-point projection onto $\Lambda_{E_8} = D_8 \cup (D_8 + \frac{1}{2}\mathbf{1}_8)$ in $O(8)$ operations without codebook tables:
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.94\textwidth}@{}}
+\toprule
+\textbf{Algorithm 1: Branchless $O(8)$ Conway--Sloane Nearest-$E_8$ Lattice Quantizer (\texttt{oct8\_e8\_quantize})}\\
+\midrule
+\textbf{Input:} Arbitrary 8D octonion vector $v = (v_0,\dots,v_7) \in \R^8$. \quad \textbf{Output:} Exact $\arg\min_{q \in \Lambda_{E_8}} \|v - q\|_2^2$.\\
+1. \textbf{$D_8$ Coset:} Set $c^{(1)}_i \leftarrow \lfloor v_i + \frac{1}{2}\rfloor$ for $i=0..7$. If $\sum_{i=0}^7 c^{(1)}_i$ is odd, let $k_1 = \arg\max_i |v_i - c^{(1)}_i|$ and flip $c^{(1)}_{k_1} \leftarrow c^{(1)}_{k_1} + \operatorname{sgn}_+(v_{k_1} - c^{(1)}_{k_1})$.\\
+2. \textbf{$D_8 + \frac{1}{2}\mathbf{1}_8$ Coset:} Set $y_i \leftarrow v_i - \frac{1}{2}$ and $m_i \leftarrow \lfloor y_i + \frac{1}{2}\rfloor$. If $\sum_{i=0}^7 m_i$ is odd, let $k_2 = \arg\max_i |y_i - m_i|$ and flip $m_{k_2} \leftarrow m_{k_2} + \operatorname{sgn}_+(y_{k_2} - m_{k_2})$. Set $c^{(2)}_i \leftarrow m_i + \frac{1}{2}$.\\
+3. \textbf{Voronoi Selection:} Return $c^{(1)}$ if $\|v - c^{(1)}\|_2^2 \le \|v - c^{(2)}\|_2^2$, else return $c^{(2)}$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Because both $\Z^8$ and $\Lambda_{E_8}$ have unit covolume $1$, comparing their per-coordinate quantization MSE directly tests Conway and Sloane's normalized second moment $G(\Lambda_{E_8}) = \frac{929}{12960} \approx 0.071682$ against $G(\Z^8) = \frac{1}{12} \approx 0.083333$ (an exact theoretical gain of $-13.98\%$).
+
+\section{Zero-Trig Compact 6DoF Bi-Rotors, Cayley \texorpdfstring{$S^7$}{S7} Charts, and Stumpff Geodesics}\label{sec:6dof}
+To eliminate trigonometric evaluations ($\sin,\cos,\arccos$) and square roots on $S^7$, we define for any $\tau \in \OO$ with pure-imaginary projection $p = \operatorname{pure}_7(\tau) \in \ImO$ ($s = N_{1,1}(p) \ge 0$) the rational Cayley map and division-free Newton--Schulz polish:
+\begin{equation}\label{eq:cayley_s7}
+  \mathcal{C}_7(\tau) = \frac{1 - s}{1 + s}e_0 + \frac{2}{1 + s}p \in S^7, \qquad
+  \mathcal{P}_8(x) = \frac{3 - N_{1,1}(x)}{2}\,x.
+\end{equation}
+In \texttt{CayleyMapS7AndNewtonPolish8D.lean}, we prove $N_{1,1}(\mathcal{C}_7(\tau)) = 1$ unconditionally and $1 - N_{1,1}(\mathcal{P}_8(x)) = \frac{1}{4}(1 - N_{1,1}(x))^2(4 - N_{1,1}(x))$. Furthermore, in \texttt{OctonionStumpffGeodesicIntegrator.lean}, the branchless 4th-order Stumpff rotor $R(\Delta t) = c_0(\kappa\Delta t^2)e_0 + \Delta t\,c_1(\kappa\Delta t^2)p$ ($\kappa = N_{\mu_1,\mu_2}(p)$, $c_0(z)=1-\frac{z}{2}+\frac{z^2}{24}$, $c_1(z)=1-\frac{z}{6}+\frac{z^2}{120}$) achieves \textbf{6th-order norm conservation} across all $(\mu_1,\mu_2)$:
+\begin{equation}
+  N_{\mu_1,\mu_2}\bigl(R(\Delta t)\bigr) - 1 = \frac{1}{360}z^3 - \frac{1}{960}z^4 + \frac{1}{14400}z^5, \qquad z = N_{\mu_1,\mu_2}(p)\,\Delta t^2,
+\end{equation}
+reducing smoothly on the null cone $\kappa = 0$ to exact Galilean transport $1 + \Delta t\,p$ with $N(R(\Delta t)) \equiv 1$.
+
+\begin{theorem}[Zero-Drift Compact 6DoF Bi-Rotor on $S^3 \times S^3 \subset S^7$]\label{thm:6dof}
+Given a Gibbs rotation vector $g \in \R^3$, translation $t \in \R^3$, and horizon scale $L > 0$, encode orientation as $r = \mathcal{C}_3(g) \in S^3$ and compactified translation as $q_t = \mathcal{C}_3(t / (2L)) \in S^3$, packed as the octonion $\Psi = \frac{1}{\sqrt{2}}(r, q_t) \in \OO$. Then:
+\begin{enumerate}
+  \item \textbf{Exact Stereographic Recovery:} $\frac{2L}{1 + q_{t,w}}(q_{t,x}, q_{t,y}, q_{t,z}) = t$ identically for all $t \in \R^3$ and $L > 0$, without \texttt{sqrt} or \texttt{atan2} (and protected at the antipode $q_{t,w} \to -1$ by dipolar division).
+  \item \textbf{Planetary Dynamic-Range Invariance:} For arbitrarily large translations $\|t\| \to \infty$, $\Psi$ satisfies $N_{1,1}(\Psi) = 1$ and $N_{1,-1}(\Psi) = 0$ identically, lying on the 6D Clifford Hinge and eliminating the quadratic dual-quaternion norm explosion $\|q_d\|^2 = \frac{1}{4}\|t\|^2$ (Figure~\ref{fig:6dof_64d}a).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_6dof_birotor_and_64d_moufang_benchmarks.pdf}
+  \caption{(a) State norm scaling across planetary translation horizons ($1\text{ m}$ to $10^8\text{ m}$): standard dual quaternions blow up quadratically ($\|q_d\|^2 \approx 3\times 10^{12}$ at $1000\text{ km}$), whereas the compact $S^3\times S^3 \subset S^7$ octonion bi-rotor maintains $N_{1,1} \equiv 1$. (b) 64D strategic tensor board isometry, Moufang cipher laws, and 16D sedenion zero-divisor regularization.}
+  \label{fig:6dof_64d}
+\end{figure}
+
+\section{64D Strategic Tensor Manifolds, Moufang Ciphers, and the 16D Sedenion Wall}\label{sec:sedenions}
+\subsection{The 64D ($\OO \otimes \R^8$) Strategic Board and Associator Interference}
+Consider an $8 \times 8 = 64$-dimensional strategic state $B : \{0,\dots,7\} \to \OO(\mu_1,\mu_2)$ (modeling an 8-rank octonionic grid manifold). In \texttt{SixtyFourDimTensorBoardAndStrategicAssociator.lean}, we prove:
+\begin{enumerate}
+  \item \textbf{64D Rank-Operator Energy Isometry:} Under any profile of unit octonionic rank operators $U_r$ ($N_{\mu_1,\mu_2}(U_r)=1$), total 64D energy $E_{64}(B) = \sum_{r=0}^7 N_{\mu_1,\mu_2}(B_r)$ is invariant: $E_{64}(U * B) = E_{64}(B)$.
+  \item \textbf{3-Ply Tactical Order Interference Law:} Given three sequential plies $(A, B, C)$ (such as tactical pins, X-rays, and discovered attacks where move parenthesization alters board coupling), $(AB)C$ and $A(BC)$ share the \emph{exact same norm} $N(A)N(B)N(C)$ and \emph{exact same scalar trace}, while their non-associative discrepancy obeys the universal polarization identity:
+  \begin{equation}\label{eq:tactical_assoc}
+    N_{\mu_1,\mu_2}\bigl([A, B, C]\bigr) = 2\,N_{\mu_1,\mu_2}(A)N_{\mu_1,\mu_2}(B)N_{\mu_1,\mu_2}(C) - 2\,\bigl\langle (AB)C,\; A(BC)\bigr\rangle_{\mu_1,\mu_2}.
+  \end{equation}
+\end{enumerate}
+
+\subsection{Non-Associative Bilateral Moufang Symmetric Cipher}
+In any associative algebra, sequential rounds $k_2(k_1 m) = (k_2 k_1)m$ collapse into a single effective key. In $\OO(1,1)$, $e_4(e_2 e_1) \neq (e_4 e_2)e_1$, defeating single-key round collapse. Yet by combining flexibility $(k m)k = k(m k)$ with conjugate cancellation, we prove in \texttt{NonAssociativeMoufangLoopCryptoRatchet.lean}:
+\begin{theorem}[Bilateral Moufang Cipher Bijection \& Dipolar Ratchet]\label{thm:cipher}
+For any key $k \in \OO(\mu_1,\mu_2)$ and plaintext $m \in \OO(\mu_1,\mu_2)$, define encryption $E_k(m) = (k * m) * k$ and decryption $D_k(c) = (\bar{k} * c) * \bar{k}$. Then $D_k(E_k(m)) = N_{\mu_1,\mu_2}(k)^2\,m$ identically; hence whenever $N_{\mu_1,\mu_2}(k) = \pm 1$, $D_k(E_k(m)) = m$ and $N(E_k(m)) = N(m)$. For arbitrary/near-null keys, replacing $\bar{k}$ by $\operatorname{inv}_\varepsilon(k)$ yields $D_{k,\varepsilon}(E_k(m)) = \bigl(s_\varepsilon(k)N(k)\bigr)^2 m$ with zero \texttt{NaN}s across the split light-cone.
+\end{theorem}
+
+\subsection{Hurwitz's Wall at 16D Sedenions and Universal Dipolar Resolution}
+Doubling $\OO(\mu_1,\mu_2)$ once more yields the 16-dimensional sedenion algebra $\SSed(\mu_1,\mu_2,\mu_3) = \OO(\mu_1,\mu_2) \oplus \OO(\mu_1,\mu_2)\ell_3$ with product $(u_1,v_1)*(u_2,v_2) = (u_1 u_2 - \mu_3 \bar{v}_2 v_1,\; v_2 u_1 + v_1 \bar{u}_2)$.
+
+\begin{theorem}[Explicit Euclidean 16D Zero Divisors \& Bounded Dipolar Shield]\label{thm:sedenion}
+In strictly Euclidean signature $(\mu_1,\mu_2,\mu_3) = (+1,+1,+1)$:
+\begin{enumerate}
+  \item \textbf{Moreno Zero-Divisor Witness:} Let $U = (e_1, e_2) = e_1 + e_{10}$ and $V = (e_4, -e_7) = e_4 - e_{15}$ in $\SSed(1,1,1)$. Then $N_{16}(U) = 2$ and $N_{16}(V) = 2$, yet $U * V = 0$, violating composition ($N_{16}(U*V) = 0 \neq 4 = N_{16}(U)N_{16}(V)$).
+  \item \textbf{16D Dipolar Partition of Unity:} Despite the failure of alternativity and norm multiplicativity, every $z \in \SSed(\mu_1,\mu_2,\mu_3)$ still satisfies $z * \bar{z} = N_{16}(z)\,e_0$. Consequently, the 16D Dipolar Regularizer $\operatorname{inv}_{16,\varepsilon}(z) = \frac{N_{16}(z)}{N_{16}(z)^2+\varepsilon^2}\bar{z}$ obeys $|\text{scale}|\le\frac{1}{2\varepsilon}$, maps $U*V \mapsto 0$ without \texttt{NaN}, and satisfies $z * \operatorname{inv}_{16,\varepsilon}(z) + \frac{\varepsilon^2}{N_{16}(z)^2+\varepsilon^2}e_0 = e_0$ for all $z \in \R^{16}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Formal Verification in Lean 4 and C++17 Benchmarks}\label{sec:benchmarks}
+\subsection{Machine-Checked Lean 4 Formalization (16 Modules, Zero \texttt{sorry})}
+All algebraic, geometric, combinatorial, and regularization theorems in Sections~\ref{sec:algebra}--\ref{sec:sedenions} are formally verified in \textbf{Lean~4} (\texttt{v4.36.0}) against \texttt{Mathlib4} (Table~\ref{tab:lean_modules}). A compile-time \texttt{\#guard\_msgs in \#print axioms dipolar\_octonion\_unification\_synthesis} check in \texttt{OctonionGeometrySynthesis.lean} (\texttt{autoImplicit = false}) confirms strict reliance on standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}.
+
+\paragraph{Scope of Machine Verification (What Lean~4 Formalizes and What It Does Not).}
+In natural language, Lean~4 operates as a strict formal rule verifier over exact real arithmetic $\R$ and finite combinatorics: it proves with 100\% deductive certainty universal 8-square norm multiplicativity across $\OO(\mu_1,\mu_2)$, all three Moufang loop laws, the 7D cross-product Lagrange identity, the 6D Clifford Hinge equivalence on $S^7$, exact non-associative Moufang right cancellation of the dipolar inverse (with sharp ceiling $\le \frac{1}{2\varepsilon}$), the exhaustive enumeration and split light-cone stratification ($24 + 192 + 24 = 240$) of all 240 $E_8$ roots, exact compact 6DoF Cayley roundtrips, 64D associator torsion, bilateral Moufang cipher invertibility, and 16D dipolar conservation across Moreno zero divisors. Lean~4 does \emph{not} model physical GPU warp schedulers, CPU branch predictors, L1/L2 cache contention, or wall-clock millisecond speeds, nor does it claim cryptographic security against unbounded quantum adversaries beyond the proved algebraic non-collapsibility and bijectivity laws; hardware throughput ($16.67\text{ Mvec/s}$ $E_8$, $199.08\text{ Mpose/s}$ 6DoF, $813.29\text{ Minv/s}$ light-cone inversion) is established empirically in Section~\ref{sec:cpp_sub}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Summary of the 16 Lean~4 formal verification modules in \texttt{DipolarOctonionGeometry} (\texttt{0 sorry}).}
+\label{tab:lean_modules}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{\#} & \textbf{Lean 4 Module} & \textbf{Key Certified Theorem(s)}\\
+\midrule
+1 & \texttt{ParametricOctonionAlgebra} & Universal 8-square norm law \texttt{normSq\_mul} across $\OO(\mu_1,\mu_2)$\\
+2 & \texttt{FanoPlaneOrientedTriads} & Parametric squares \& 7 oriented lines of $\mathrm{PG}(2,2)$\\
+3 & \texttt{MoufangIdentitiesAndAlternativity} & Alternativity, flexibility, all 3 Moufang laws, conjugate cancel\\
+4 & \texttt{AssociatorTorsionAndTacticalCurvature} & $\operatorname{Re}([x,y,z])=0$, total skew-symmetry, $[e_1,e_2,e_4]=2e_7$\\
+5 & \texttt{SevenDimensionalCrossProductAndG2} & Orthogonality \& 7D Lagrange law \texttt{cross7\_lagrange\_identity}\\
+6 & \texttt{HigherCliffordS3xS3HingeOnS7} & Half-angle 6D Clifford Hinge $S^3\times S^3 \subset S^7$ \& split idempotents\\
+7 & \texttt{OctonionicHopfFibrationS7ToS4} & $S^7 \to S^4$ quadratic Hopf law \& right-$S^3$ gauge invariance\\
+8 & \texttt{DipolarOctonionLightConeRegularizer} & $|s_\varepsilon|\le 1/(2\varepsilon)$ \& non-associative Moufang right cancellation\\
+9 & \texttt{CayleyMapS7AndNewtonPolish8D} & Zero-trig rational $\mathcal{C}_7 : \R^7 \to S^7$ \& quadratic $S^7$ Newton polish\\
+10 & \texttt{Coupled6DoFRotorKinematicsS3xS3} & Planetary zero-drift 6DoF bi-rotor \& exact stereographic decode\\
+11 & \texttt{E8CayleyIntegerLattice240Roots} & Exhaustive 240 $E_8$ roots \& $24+192+24$ light-cone stratification\\
+12 & \texttt{SixtyFourDimTensorBoard...} & 64D energy isometry \& 3-ply tactical associator interference\\
+13 & \texttt{NonAssociativeMoufangLoopCryptoRatchet} & Round non-collapse \& bilateral Moufang cipher bijection\\
+14 & \texttt{Sedenion16DZeroDivisors...} & Explicit Euclidean 16D Moreno zero divisors \& dipolar shield\\
+15 & \texttt{OctonionStumpffGeodesicIntegrator} & Exact Cayley $S^7$ step \& 6th-order Stumpff norm conservation\\
+16 & \texttt{OctonionGeometrySynthesis} & Master 10-pillar unification theorem (\texttt{0 sorry})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Empirical 10-Million-Element C++17 Benchmark Results}\label{sec:cpp_sub}
+Table~\ref{tab:cpp_bench} reports single-core C++17 (\texttt{g++ -O3 -march=native}) benchmarks from \texttt{benchmarks/bench\_octonion\_e8\_6dof.cpp} over $N = 10,000,000$ 8D octonion states ($80,000,000$ FP32 scalars):
+\begin{enumerate}
+  \item \textbf{$E_8$ Lattice Vector Quantization:} At equal unit covolume ($\det = 1$), Conway--Sloane's $O(8)$ $E_8$ quantizer reduces per-coordinate MSE from $0.083320$ ($\Z^8$) to $0.071668$ (\textbf{$-13.98\%$ distortion}, matching $929/12960 = 0.071682$) while running at \textbf{$16.67\text{ Mvec/s}$} (\textbf{$5.1\times$ faster} than 241-codebook Voronoi search).
+  \item \textbf{Planetary 6DoF Rigid Poses ($|t| \sim 10^6\text{ m}$):} Standard trigonometric dual quaternions exhibit unbounded dual norm $\|q_d\|^2 = 2.968\times 10^{12}$ at $91.49\text{ Mpose/s}$, whereas our zero-trig compact $S^3\times S^3 \subset S^7$ octonion bi-rotor reaches \textbf{$199.08\text{ Mpose/s}$} (\textbf{$2.18\times$ faster}) with $\max|N_{1,1}-1| = 3.58\times 10^{-7}$.
+  \item \textbf{Split Light-Cone Stress Test ($25\%$ Exact Null Vectors):} Naive Cayley--Dickson division generates $2,500,000$ \texttt{NaN}/\texttt{Inf} failures out of $10^7$, whereas Dipolar Octonion Inversion produces \textbf{$0$ \texttt{NaN}/\texttt{Inf}} at \textbf{$813.29\text{ Minv/s}$}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\caption{C++17 empirical benchmark results across $N = 10^7$ 8D octonion elements (\texttt{-O3 -march=native}).}
+\label{tab:cpp_bench}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Workload ($N = 10^7$)} & \textbf{Method} & \textbf{Time (s)} & \textbf{Throughput} & \textbf{Key Quality / Safety Metric}\\
+\midrule
+\multirow{3}{*}{8D Lattice Quantization}
+  & Scalar $\Z^8$ ($\det = 1$) & --- & --- & MSE $= 0.083320$ (Baseline)\\
+  & 241-Root Brute Codebook & $3.0804$ & $3.25\text{ Mvec/s}$ & Exact single shell\\
+  & \textbf{Conway--Sloane $O(8)$ $E_8$} & $\mathbf{0.5998}$ & $\mathbf{16.67\text{ Mvec/s}}$ & \textbf{MSE $= \mathbf{0.071668}$ ($-13.98\%$, $5.1\times$)}\\
+\midrule
+\multirow{2}{*}{Planetary 6DoF ($10^3\text{ km}$)}
+  & Trig+Sqrt Dual Quat $\mathrm{SE}(3)$ & $0.1093$ & $91.49\text{ Mpose/s}$ & $\max\|q_d\|^2 = 2.97\times 10^{12}$ (Blow-up)\\
+  & \textbf{Zero-Trig $S^3\times S^3 \subset S^7$} & $\mathbf{0.0502}$ & $\mathbf{199.08\text{ Mpose/s}}$ & \textbf{$\max|N_{S^7}-1| = 3.58\times 10^{-7}$ ($2.18\times$)}\\
+\midrule
+\multirow{2}{*}{Split Null-Cone Inversion}
+  & Naive $\bar{x} / N_{1,-1}(x)$ & --- & --- & $2,500,000 / 10^7$ \texttt{NaN}/\texttt{Inf}\\
+  & \textbf{Dipolar $\operatorname{inv}_\varepsilon(x)$} & $\mathbf{0.0123}$ & $\mathbf{813.29\text{ Minv/s}}$ & \textbf{$0 / 10^7$ \texttt{NaN}/\texttt{Inf} (Bounded)}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+By unifying division and split octonions within the parametric composition family $\OO(\mu_1,\mu_2)$ and regularizing its 7-dimensional null cone via dipolar algebra, non-associative 8D and 16D geometries become completely safe, branchless, and practical for real-time GPU/SIMD computation. Together with drop-in \texttt{GLSL}, \texttt{HLSL}, \texttt{WGSL}, and \texttt{CUDA} headers, the 16-module Lean~4 proof archive provides a rock-solid foundation for $E_8$ neural quantization, planetary 6DoF simulation, and 64-dimensional strategic manifold dynamics.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{hurwitz1898} A.~Hurwitz, ``\"Uber die Composition der quadratischen Formen von beliebig vielen Variabeln,'' \emph{Nachr.\ Ges.\ Wiss.\ G\"ottingen}, pp.~309--316, 1898.
+\bibitem{dickson1919} L.~E.~Dickson, ``On quaternions and their generalization and the history of the eight square theorem,'' \emph{Ann.\ of Math.}, vol.~20, no.~3, pp.~155--171, 1919.
+\bibitem{zorn1931} M.~Zorn, ``Theorie der alternativen Ringe,'' \emph{Abh.\ Math.\ Sem.\ Univ.\ Hamburg}, vol.~8, pp.~123--147, 1931.
+\bibitem{moufang1935} R.~Moufang, ``Zur Struktur von Alternativk\"orpern,'' \emph{Math.\ Ann.}, vol.~110, pp.~416--430, 1935.
+\bibitem{hopf1935} H.~Hopf, ``\"Uber die Abbildungen von Sph\"aren auf Sph\"aren niedrigerer Dimension,'' \emph{Fund.\ Math.}, vol.~25, pp.~427--440, 1935.
+\bibitem{coxeter1946} H.~S.~M.~Coxeter, ``Integral Cayley numbers,'' \emph{Duke Math.\ J.}, vol.~13, no.~4, pp.~561--578, 1946.
+\bibitem{adams1960} J.~F.~Adams, ``On the non-existence of elements of Hopf invariant one,'' \emph{Ann.\ of Math.}, vol.~72, no.~1, pp.~20--104, 1960.
+\bibitem{schafer1966} R.~D.~Schafer, \emph{An Introduction to Nonassociative Algebras}. Academic Press, 1966.
+\bibitem{brown1967} R.~B.~Brown and A.~Gray, ``Vector cross products,'' \emph{Comment.\ Math.\ Helv.}, vol.~42, pp.~222--236, 1967.
+\bibitem{clifford1873} W.~K.~Clifford, ``Preliminary sketch of biquaternions,'' \emph{Proc.\ London Math.\ Soc.}, vol.~4, pp.~381--395, 1873.
+\bibitem{harvey1982} R.~Harvey and H.~B.~Lawson, ``Calibrated geometries,'' \emph{Acta Math.}, vol.~148, pp.~47--157, 1982.
+\bibitem{moreno1998} G.~Moreno, ``The zero divisors of the Cayley--Dickson algebras over the real numbers,'' \emph{Bol.\ Soc.\ Mat.\ Mexicana}, vol.~4, no.~1, pp.~13--28, 1998.
+\bibitem{conway1999} J.~H.~Conway and N.~J.~A.~Sloane, \emph{Sphere Packings, Lattices and Groups}, 3rd~ed. Springer, 1999.
+\bibitem{baez2002} J.~C.~Baez, ``The octonions,'' \emph{Bull.\ Amer.\ Math.\ Soc.}, vol.~39, no.~2, pp.~145--205, 2002.
+\bibitem{conway2003} J.~H.~Conway and D.~A.~Smith, \emph{On Quaternions and Octonions: Their Geometry, Arithmetic, and Symmetry}. A.~K.~Peters, 2003.
+\bibitem{kavan2008} L.~Kavan, S.~Collins, J.~\v{Z}\'ara, and C.~O'Sullivan, ``Geometric skinning with approximate dual quaternion blending,'' \emph{ACM Trans.\ Graph.}, vol.~27, no.~4, pp.~1--23, 2008.
+\bibitem{tikhonov1977} A.~N.~Tikhonov and V.~Y.~Arsenin, \emph{Solutions of Ill-Posed Problems}. Winston / Wiley, 1977.
+\bibitem{viazovska2017} M.~S.~Viazovska, ``The sphere packing problem in dimension 8,'' \emph{Ann.\ of Math.}, vol.~185, no.~3, pp.~991--1015, 2017.
+\bibitem{moura2021} L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI 12699, pp.~625--635, 2021.
+\bibitem{mathlib2020} The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ ACM SIGPLAN CPP}, pp.~367--381, 2020.
+\bibitem{tseng2024} A.~Tseng, J.~Chee, Q.~Sun, V.~Kuleshov, and C.~De~Sa, ``QuIP\#: Even better LLM quantization with Hadamard incoherence and lattice codebooks,'' in \emph{Proc.\ ICML}, 2024.
+\bibitem{stumpff1962} K.~Stumpff, \emph{Himmelsmechanik}, Band~I--II. VEB Deutscher Verlag der Wissenschaften, 1959--1965.
+\end{thebibliography}
+
+\end{document}
