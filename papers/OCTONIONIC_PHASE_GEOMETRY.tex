@@ -39,7 +39,7 @@
 \begin{abstract}
 By Hurwitz's composition theorem, the 8-dimensional octonions $\OO$ represent the maximal normed division algebra over $\R$, sacrificing associativity in exchange for the three Moufang loop identities, the canonical 7-dimensional vector cross product, the maximal sphere Hopf fibration $S^3 \hookrightarrow S^7 \to S^4$, and the 240-root $E_8$ lattice packing. Yet deploying octonionic and split-octonionic geometry in high-throughput numerical computing faces three classical barriers: (i) catastrophic division-by-zero blow-up along the 7-dimensional split-octonionic null cone $N_{1,-1}(x) = 0$; (ii) unbounded dual-part norm growth $\|q_d\|^2 = \frac{1}{4}\|t\|^2$ in dual-quaternion $\mathrm{SE}(3)$ kinematics at planetary coordinate scales; and (iii) loss of norm multiplicativity upon doubling to 16-dimensional sedenions $\SSed$, where Euclidean unit zero divisors emerge.
 
-In this paper we construct and machine-verify in \textbf{Lean~4} (Mathlib4, \textbf{16 modules, zero \texttt{sorry}}) the two-parameter octonionic composition family $\OO(\mu_1, \mu_2)$ unifying division octonions $\OO(+1,+1)$, degenerate Galilean semi-octonions $\OO(\mu_1,0)$, and Zorn split-octonions $\OO(+1,-1)$. First, we prove the \textbf{6D Clifford Hinge Theorem}: on $S^7$, the phase-modulated norm satisfies $N_{1,\cos\vartheta}(x) = \cos^2(\vartheta/2)$ for $\sin(\vartheta/2)\neq 0$ if and only if $x$ lies on the balanced product $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) = S^7 \cap \{N_{1,-1}(x) = 0\}$. Second, we prove the \textbf{$E_8$ Split Light-Cone Stratification}: exactly \textbf{192 of the 240 minimal roots of $E_8$ (80\%)} lie identically on the split-octonionic null cone $N_{1,-1}(r) = 0$, flanked by two dual 24-cell $D_4$ shells ($24 + 192 + 24 = 240$). Third, we lift non-associative division across the split null cone via the branchless \textbf{Dipolar Octonion Regularizer} $\operatorname{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}$, proving global boundedness $\le \frac{1}{2\varepsilon}$ and exact non-associative Moufang right cancellation $(xy)\operatorname{inv}_\varepsilon(y) + r_\varepsilon(y)x = x$. Fourth, we construct a zero-trigonometry compact 6DoF bi-rotor on $S^3 \times S^3 \subset S^7$, an $O(8)$ Conway--Sloane $E_8$ vector quantizer, a 64-dimensional ($\OO \otimes \R^8$) strategic associator law, a bilateral non-associative Moufang cipher, and a 16D sedenion dipolar shield across Moreno zero divisors. Across 10-million-element C++17 benchmarks, the $E_8$ quantizer achieves $-13.98\%$ lower MSE than $\Z^8$ at $16.67\text{ Mvec/s}$ ($5.1\times$ faster than 241-root codebook lookup), compact $S^3\times S^3$ 6DoF reaches $199.08\text{ Mpose/s}$ ($2.18\times$ faster than trigonometric dual quaternions with zero planetary norm blow-up), and dipolar inversion sustains $813.29\text{ Minv/s}$ with $0/10^7$ \texttt{NaN}s.
+In this paper we construct and machine-verify in \textbf{Lean~4} (Mathlib4, \textbf{16 modules, zero \texttt{sorry}}) the two-parameter octonionic composition family $\OO(\mu_1, \mu_2)$ unifying division octonions $\OO(+1,+1)$, degenerate Galilean semi-octonions $\OO(\mu_1,0)$, and Zorn split-octonions $\OO(+1,-1)$. First, we prove the \textbf{6D Clifford Hinge Theorem}: on $S^7$, the phase-modulated norm satisfies $N_{1,\cos\vartheta}(x) = \cos^2(\vartheta/2)$ for $\sin(\vartheta/2)\neq 0$ if and only if $x$ lies on the balanced product $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) = S^7 \cap \{N_{1,-1}(x) = 0\}$. Second, we prove the \textbf{$E_8$ Split Light-Cone Stratification}: exactly \textbf{192 of the 240 minimal roots of $E_8$ (80\%)} lie identically on the split-octonionic null cone $N_{1,-1}(r) = 0$, flanked by two dual 24-cell $D_4$ shells ($24 + 192 + 24 = 240$). Third, we lift non-associative division across the split null cone via the branchless \textbf{Dipolar Octonion Regularizer} $\operatorname{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}$, proving global boundedness $\le \frac{1}{2\varepsilon}$ and exact non-associative Moufang right cancellation $(xy)\operatorname{inv}_\varepsilon(y) + r_\varepsilon(y)x = x$. Fourth, we construct a zero-trigonometry compact 6DoF bi-rotor on $S^3 \times S^3 \subset S^7$, an $O(8)$ Conway--Sloane $E_8$ vector quantizer, an illustrative 64-dimensional ($\OO \otimes \R^8$) tensor-grid associator model, an algebraic bilateral Moufang state-ratchet bijection, and a 16D sedenion dipolar shield across Moreno zero divisors. Across 9-trial \texttt{steady\_clock} $10^7$-element C++17 benchmarks (AMD Ryzen~7 7700X, GCC~15.2 \texttt{-O3 -march=native}), the $E_8$ quantizer achieves $-13.98\%$ lower MSE than fast scalar $\Z^8$ ($803\text{ Mvec/s}$) at $16.84\text{ Mvec/s}$ ($5.24\times$ faster than 241-root codebook lookup, $0\text{ B}$ LUT), compact $S^3\times S^3$ 6DoF reaches $201.40\text{ Mpose/s}$ ($2.47\times$ faster than proper unit-$q_r$ trigonometric dual quaternions, with $<9\times 10^{-8}$ \texttt{FP32} round-trip relative translation error across $\|t\| \le 10L$), and dipolar inversion sustains $884.64\text{ Minv/s}$ with $0/10^7$ \texttt{NaN}s.
 \end{abstract}
 
 \section{Introduction}
@@ -258,7 +258,7 @@ reducing smoothly on the null cone $\kappa = 0$ to exact Galilean transport $1 +
 Given a Gibbs rotation vector $g \in \R^3$, translation $t \in \R^3$, and horizon scale $L > 0$, encode orientation as $r = \mathcal{C}_3(g) \in S^3$ and compactified translation as $q_t = \mathcal{C}_3(t / (2L)) \in S^3$, packed as the octonion $\Psi = \frac{1}{\sqrt{2}}(r, q_t) \in \OO$. Then:
 \begin{enumerate}
   \item \textbf{Exact Stereographic Recovery:} $\frac{2L}{1 + q_{t,w}}(q_{t,x}, q_{t,y}, q_{t,z}) = t$ identically for all $t \in \R^3$ and $L > 0$, without \texttt{sqrt} or \texttt{atan2} (and protected at the antipode $q_{t,w} \to -1$ by dipolar division).
-  \item \textbf{Planetary Dynamic-Range Invariance:} For arbitrarily large translations $\|t\| \to \infty$, $\Psi$ satisfies $N_{1,1}(\Psi) = 1$ and $N_{1,-1}(\Psi) = 0$ identically, lying on the 6D Clifford Hinge and eliminating the quadratic dual-quaternion norm explosion $\|q_d\|^2 = \frac{1}{4}\|t\|^2$ (Figure~\ref{fig:6dof_64d}a).
+  \item \textbf{Planetary Dynamic-Range Invariance \& Finite-Precision Conditioning:} Over exact $\R$ (Lean~4 Module~10), $\Psi$ satisfies $N_{1,1}(\Psi) = 1$ and $N_{1,-1}(\Psi) = 0$ identically for all $t \in \R^3$. In IEEE-754 \texttt{FP32}, stereographic decoding has condition number $\kappa_{\mathrm{Cayley}} = 1 + \frac{\|t\|^2}{4L^2}$: round-trip relative translation error remains $< 9\times 10^{-8}$ ($6.25\text{ cm}$ at $1,000\text{ km}$ for $L = 10^6\text{ m}$) throughout $\|t\| \le 10L$, whereas pushing $\|t\| \gg L$ without re-anchoring $L$ drives $q_{t,w} \to -1$ and degrades \texttt{FP32} mantissa resolution quadratically (Table~\ref{tab:cpp_bench}).
 \end{enumerate}
 \end{theorem}
 
@@ -280,8 +280,8 @@ Consider an $8 \times 8 = 64$-dimensional strategic state $B : \{0,\dots,7\} \to
   \end{equation}
 \end{enumerate}
 
-\subsection{Non-Associative Bilateral Moufang Symmetric Cipher}
-In any associative algebra, sequential rounds $k_2(k_1 m) = (k_2 k_1)m$ collapse into a single effective key. In $\OO(1,1)$, $e_4(e_2 e_1) \neq (e_4 e_2)e_1$, defeating single-key round collapse. Yet by combining flexibility $(k m)k = k(m k)$ with conjugate cancellation, we prove in \texttt{NonAssociativeMoufangLoopCryptoRatchet.lean}:
+\subsection{Illustrative Non-Associative Bilateral Moufang State Ratchet}
+In any associative algebra, sequential rounds $k_2(k_1 m) = (k_2 k_1)m$ collapse into a single effective multiplier. In $\OO(1,1)$, $e_4(e_2 e_1) \neq (e_4 e_2)e_1$, preventing single-element round collapse. As an illustrative algebraic demonstration (making no claim of IND-CPA or post-quantum cryptographic security against polynomial/linear cryptanalysis without non-algebraic S-box layers), combining flexibility $(k m)k = k(m k)$ with conjugate cancellation yields (\texttt{NonAssociativeMoufangLoopCryptoRatchet.lean}):
 \begin{theorem}[Bilateral Moufang Cipher Bijection \& Dipolar Ratchet]\label{thm:cipher}
 For any key $k \in \OO(\mu_1,\mu_2)$ and plaintext $m \in \OO(\mu_1,\mu_2)$, define encryption $E_k(m) = (k * m) * k$ and decryption $D_k(c) = (\bar{k} * c) * \bar{k}$. Then $D_k(E_k(m)) = N_{\mu_1,\mu_2}(k)^2\,m$ identically; hence whenever $N_{\mu_1,\mu_2}(k) = \pm 1$, $D_k(E_k(m)) = m$ and $N(E_k(m)) = N(m)$. For arbitrary/near-null keys, replacing $\bar{k}$ by $\operatorname{inv}_\varepsilon(k)$ yields $D_{k,\varepsilon}(E_k(m)) = \bigl(s_\varepsilon(k)N(k)\bigr)^2 m$ with zero \texttt{NaN}s across the split light-cone.
 \end{theorem}
@@ -333,35 +333,35 @@ In natural language, Lean~4 operates as a strict formal rule verifier over exact
 \end{tabular}
 \end{table}
 
-\subsection{Empirical 10-Million-Element C++17 Benchmark Results}\label{sec:cpp_sub}
-Table~\ref{tab:cpp_bench} reports single-core C++17 (\texttt{g++ -O3 -march=native}) benchmarks from \texttt{benchmarks/bench\_octonion\_e8\_6dof.cpp} over $N = 10,000,000$ 8D octonion states ($80,000,000$ FP32 scalars):
+\subsection{Empirical 10-Million-Element C++17 Benchmark \& Precision Audit}\label{sec:cpp_sub}
+Table~\ref{tab:cpp_bench} reports 9-trial \texttt{steady\_clock} median single-core C++17 benchmarks (AMD Ryzen~7 7700X, GCC~15.2.0 \texttt{-O3 -march=native}, 2 warmup passes) from \texttt{benchmarks/bench\_octonion\_e8\_6dof.cpp} over $N = 10,000,000$ 8D octonion states:
 \begin{enumerate}
-  \item \textbf{$E_8$ Lattice Vector Quantization:} At equal unit covolume ($\det = 1$), Conway--Sloane's $O(8)$ $E_8$ quantizer reduces per-coordinate MSE from $0.083320$ ($\Z^8$) to $0.071668$ (\textbf{$-13.98\%$ distortion}, matching $929/12960 = 0.071682$) while running at \textbf{$16.67\text{ Mvec/s}$} (\textbf{$5.1\times$ faster} than 241-codebook Voronoi search).
-  \item \textbf{Planetary 6DoF Rigid Poses ($|t| \sim 10^6\text{ m}$):} Standard trigonometric dual quaternions exhibit unbounded dual norm $\|q_d\|^2 = 2.968\times 10^{12}$ at $91.49\text{ Mpose/s}$, whereas our zero-trig compact $S^3\times S^3 \subset S^7$ octonion bi-rotor reaches \textbf{$199.08\text{ Mpose/s}$} (\textbf{$2.18\times$ faster}) with $\max|N_{1,1}-1| = 3.58\times 10^{-7}$.
-  \item \textbf{Split Light-Cone Stress Test ($25\%$ Exact Null Vectors):} Naive Cayley--Dickson division generates $2,500,000$ \texttt{NaN}/\texttt{Inf} failures out of $10^7$, whereas Dipolar Octonion Inversion produces \textbf{$0$ \texttt{NaN}/\texttt{Inf}} at \textbf{$813.29\text{ Minv/s}$}.
+  \item \textbf{$E_8$ Lattice Vector Quantization:} Fast scalar rounding $\Z^8$ (\texttt{nearbyintf}) achieves highest raw throughput ($803.26\text{ Mvec/s}$) at baseline MSE $0.083320$; Conway--Sloane's $O(8)$ $E_8$ quantizer reduces MSE to $0.071668$ (\textbf{$-13.98\%$ distortion}, matching $929/12960 = 0.071682$) at \textbf{$16.84\text{ Mvec/s}$} with $0\text{ B}$ LUT (\textbf{$5.24\times$ faster} than 241-codebook search at $3.21\text{ Mvec/s}$).
+  \item \textbf{Compact 6DoF Rigid Poses ($|t| \le 10^6\text{ m}$, $L = 10^6\text{ m}$):} Compared against proper unit-$q_r$ trigonometric dual quaternions ($\|q_r\|=1$, $81.51\text{ Mpose/s}$), our zero-trig compact $S^3\times S^3 \subset S^7$ octonion bi-rotor reaches \textbf{$201.40\text{ Mpose/s}$} (\textbf{$2.47\times$ faster}) with $\max|N_{1,1}-1| = 3.58\times 10^{-7}$. In \texttt{FP32} round-trip stereographic decoding ($L = 10^6\text{ m}$), relative translation error stays $< 8.7\times 10^{-8}$ ($6.25\text{ cm}$ at $1,000\text{ km}$) across $\|t\| \le 10^7\text{ m}$, rising to $1.62\times 10^{-3}$ at un-reanchored $\|t\| = 10^9\text{ m}$ ($|t|/(2L)=500$, vs.\ $4.10\times 10^{-12}$ in \texttt{FP64}).
+  \item \textbf{Split Light-Cone Stress Test ($25\%$ Exact Null Vectors):} Naive Cayley--Dickson division generates $2,500,000$ \texttt{NaN}/\texttt{Inf} failures out of $10^7$, whereas Dipolar Octonion Inversion produces \textbf{$0$ \texttt{NaN}/\texttt{Inf}} at \textbf{$884.64\text{ Minv/s}$}.
 \end{enumerate}
 
 \begin{table}[t]
 \centering
 \small
-\caption{C++17 empirical benchmark results across $N = 10^7$ 8D octonion elements (\texttt{-O3 -march=native}).}
+\caption{9-trial \texttt{steady\_clock} median C++17 benchmarks across $N = 10^7$ 8D states (Ryzen~7 7700X, 1-core, GCC~15.2).}
 \label{tab:cpp_bench}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
 \textbf{Workload ($N = 10^7$)} & \textbf{Method} & \textbf{Time (s)} & \textbf{Throughput} & \textbf{Key Quality / Safety Metric}\\
 \midrule
 \multirow{3}{*}{8D Lattice Quantization}
-  & Scalar $\Z^8$ ($\det = 1$) & --- & --- & MSE $= 0.083320$ (Baseline)\\
-  & 241-Root Brute Codebook & $3.0804$ & $3.25\text{ Mvec/s}$ & Exact single shell\\
-  & \textbf{Conway--Sloane $O(8)$ $E_8$} & $\mathbf{0.5998}$ & $\mathbf{16.67\text{ Mvec/s}}$ & \textbf{MSE $= \mathbf{0.071668}$ ($-13.98\%$, $5.1\times$)}\\
+  & Fast Scalar $\Z^8$ ($\det = 1$) & $0.0124$ & $803.26\text{ Mvec/s}$ & MSE $= 0.083320$ (Fastest ALU)\\
+  & 241-Root Brute Codebook & $3.1127$ & $3.21\text{ Mvec/s}$ & Single-shell LUT\\
+  & \textbf{Conway--Sloane $O(8)$ $E_8$} & $\mathbf{0.5939}$ & $\mathbf{16.84\text{ Mvec/s}}$ & \textbf{MSE $= \mathbf{0.071668}$ ($-13.98\%$, $5.24\times$ LUT)}\\
 \midrule
-\multirow{2}{*}{Planetary 6DoF ($10^3\text{ km}$)}
-  & Trig+Sqrt Dual Quat $\mathrm{SE}(3)$ & $0.1093$ & $91.49\text{ Mpose/s}$ & $\max\|q_d\|^2 = 2.97\times 10^{12}$ (Blow-up)\\
-  & \textbf{Zero-Trig $S^3\times S^3 \subset S^7$} & $\mathbf{0.0502}$ & $\mathbf{199.08\text{ Mpose/s}}$ & \textbf{$\max|N_{S^7}-1| = 3.58\times 10^{-7}$ ($2.18\times$)}\\
+\multirow{2}{*}{6DoF Pose ($|t|\le 10^3\text{ km}$)}
+  & Proper Trig+Sqrt Dual Quat ($\|q_r\|=1$) & $0.1227$ & $81.51\text{ Mpose/s}$ & $\max|\|q_r\|^2-1| = 3.58\times 10^{-7}$\\
+  & \textbf{Zero-Trig $S^3\times S^3 \subset S^7$} & $\mathbf{0.0497}$ & $\mathbf{201.40\text{ Mpose/s}}$ & \textbf{$2.47\times$ faster; $<9\times 10^{-8}$ FP32 rel.\ err}\\
 \midrule
 \multirow{2}{*}{Split Null-Cone Inversion}
   & Naive $\bar{x} / N_{1,-1}(x)$ & --- & --- & $2,500,000 / 10^7$ \texttt{NaN}/\texttt{Inf}\\
-  & \textbf{Dipolar $\operatorname{inv}_\varepsilon(x)$} & $\mathbf{0.0123}$ & $\mathbf{813.29\text{ Minv/s}}$ & \textbf{$0 / 10^7$ \texttt{NaN}/\texttt{Inf} (Bounded)}\\
+  & \textbf{Dipolar $\operatorname{inv}_\varepsilon(x)$} & $\mathbf{0.0113}$ & $\mathbf{884.64\text{ Minv/s}}$ & \textbf{$0 / 10^7$ \texttt{NaN}/\texttt{Inf} (Bounded)}\\
 \bottomrule
 \end{tabular}
 \end{table}

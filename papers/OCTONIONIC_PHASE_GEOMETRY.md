@@ -56,15 +56,17 @@ All 128 spinor roots $`\frac{1}{2}(\pm 1)^8`$ (even minus signs) and 64 mixed $`
 
 ## C++17 Empirical Benchmarks ($`N = 10,000,000`$)
 
-| Workload ($`N=10^7`$) | Method | Time (s) | Throughput | Quality / Numerical Safety |
+| Workload ($`N=10^7`$, Ryzen 7 7700X 1-Core, GCC 15.2, 9-Trial Median) | Method | Time (s) | Throughput | Quality / Numerical Safety |
 | :--- | :--- | ---: | ---: | :--- |
-| **8D Quantization** | Scalar $`\mathbb{Z}^8`$ ($`\det=1`$) | — | — | MSE = `0.083320` |
-| **8D Quantization** | 241-Root Codebook | `3.0804` | `3.25 Mvec/s` | Single shell |
-| **8D Quantization** | **Conway–Sloane $`O(8)`$ $`E_8`$** | **`0.5998`** | **`16.67 Mvec/s`** | **MSE = `0.071668` (`-13.98%`, `5.1x`)** |
-| **Planetary 6DoF** | Trig+Sqrt Dual Quat | `0.1093` | `91.49 Mpose/s` | $`\max\Vert q_d\Vert ^2 = 2.97\times 10^{12}`$ |
-| **Planetary 6DoF** | **Zero-Trig $`S^3\times S^3 \subset S^7`$** | **`0.0502`** | **`199.08 Mpose/s`** | **$`\max\vert N_{S^7}-1\vert  = 3.58\times 10^{-7}`$ (`2.18x`)** |
+| **8D Quantization** | Fast Scalar $`\mathbb{Z}^8`$ ($`\det=1`$) | `0.0124` | `803.26 Mvec/s` | MSE = `0.083320` (Fastest raw ALU) |
+| **8D Quantization** | 241-Root Codebook | `3.1127` | `3.21 Mvec/s` | Single-shell LUT |
+| **8D Quantization** | **Conway–Sloane $`O(8)`$ $`E_8`$** | **`0.5939`** | **`16.84 Mvec/s`** | **MSE = `0.071668` (`-13.98%` vs. $`\mathbb{Z}^8`$, `5.24x` vs. LUT)** |
+| **6DoF (`|t| <= 1,000 km`)** | Proper Trig+Sqrt Dual Quat (`||qr||=1`) | `0.1227` | `81.51 Mpose/s` | $`\max\vert\Vert q_r\Vert^2-1\vert = 3.58\times 10^{-7}`$ |
+| **6DoF (`|t| <= 1,000 km`)** | **Zero-Trig $`S^3\times S^3 \subset S^7`$** | **`0.0497`** | **`201.40 Mpose/s`** | **`2.47x` faster; `< 9e-8` FP32 rel. err ($`\|t\|\le 10L`$)** |
 | **Null-Cone Inverse** | Naive $`\bar{x}/N_{1,-1}(x)`$ | — | — | `2,500,000 / 10,000,000` `NaN`/`Inf` |
-| **Null-Cone Inverse** | **Dipolar $`\mathrm{inv}_\varepsilon(x)`$** | **`0.0123`** | **`813.29 Minv/s`** | **`0 / 10,000,000` `NaN`/`Inf`** |
+| **Null-Cone Inverse** | **Dipolar $`\mathrm{inv}_\varepsilon(x)`$** | **`0.0113`** | **`884.64 Minv/s`** | **`0 / 10,000,000` `NaN`/`Inf`** |
+
+> **Scope & `FP32` Conditioning Note:** `Board64` and the bilateral Moufang state ratchet are presented as algebraic demonstrations of non-associative parenthesization and key-non-collapse ($`e_4(e_2 e_1)\neq(e_4 e_2)e_1`$), not game-theoretic solvers or IND-CPA cryptographic primitives. In IEEE-754 `FP32`, stereographic 6DoF decoding obeys condition number $`\kappa = 1 + \|t\|^2/(4L^2)`$ (`< 9e-8` rel. error for $`\|t\| \le 10L`$, degrading quadratically if $`\|t\| \gg L`$ without re-anchoring $`L`$).
 
 ---
 

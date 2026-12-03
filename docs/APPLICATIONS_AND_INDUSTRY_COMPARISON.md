@@ -10,10 +10,10 @@ Modern large language model (LLM) compression (such as QuIP#) exploits the fact 
 
 | Quantization Approach | Lookup Memory | Complexity per 8D Block | Unit-Covolume MSE ($`\det = 1`$) | Measured Throughput (1 Core) |
 | :--- | :--- | :--- | ---: | ---: |
-| **Uniform Scalar $`\mathbb{Z}^8`$ (INT4/INT8)** | `0 B` | `8` `floor` ops | `0.083320` ($`1/12`$) | Baseline (`0%` shape gain) |
-| **241-Vector Single-Shell Codebook** | `7.7 KB` LUT | `241 × 8` FMAs (`1,928` ops) | Bounded shell only | `3.25 Mvec/s` |
+| **Uniform Scalar $`\mathbb{Z}^8`$ (INT4/INT8)** | `0 B` | `8` `nearbyintf` ops | `0.083320` ($`1/12`$) | `803.26 Mvec/s` (Fastest ALU, `0%` shape gain) |
+| **241-Vector Single-Shell Codebook** | `7.7 KB` LUT | `241 × 8` FMAs (`1,928` ops) | Bounded shell only | `3.21 Mvec/s` |
 | **Full 2-Bit $`E_8`$ Codebook ( $`2^{16}`$ entries)** | `1.0 MB` LUT | L1/L2 cache-bound random reads | Optimal within shell | Memory-bound on GPU warps |
-| **Conway–Sloane $`O(8)`$ (`oct8_e8_quantize`)** | **`0 B` (ALU-only)** | **`~40` branchless ALU ops** | **`0.071668` ( $`929/12960`$, `-13.98%`!)** | **`16.67 Mvec/s` (`5.1×` codebook)** |
+| **Conway–Sloane $`O(8)`$ (`oct8_e8_quantize`)** | **`0 B` (ALU-only)** | **`~40` branchless ALU ops** | **`0.071668` ( $`929/12960`$, `-13.98%`!)** | **`16.84 Mvec/s` (`5.24×` codebook)** |
 
 **New Structural Discovery (`E8CayleyIntegerLattice240Roots.lean`):** Under the split-octonion quadratic form $`N_{1,-1}(a,b) = N_1(a) - N_1(b)`$, **192 of the 240 minimal roots of $`E_8`$ (80%)** satisfy $`N_{1,-1}(r) = 0`$ identically, residing directly on the 6D Clifford Hinge $`S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) \subset S^7`$.
 
@@ -26,8 +26,8 @@ In robotics, open-world game engines, and orbital simulation, rigid poses $`(R, 
 | 6DoF Representation | Floats | Trig / `sqrt` Calls | State Norm at $`\vert t\vert  = 1,000\text{ km}`$ | Measured Throughput |
 | :--- | :---: | :---: | :--- | ---: |
 | **$`4\times 4`$ Homogeneous Matrix** | `16` | Polar `SVD` / `sqrt` to re-orthogonalize | Shears under blending; translation unnormalized | Bandwidth-heavy (`64 B`) |
-| **Standard Dual Quaternion $`q_r + \varepsilon q_d`$** | `8` | `sin`, `cos`, `sqrt` | $`\Vert q_d\Vert ^2 = \frac{1}{4}\Vert t\Vert ^2 \approx \mathbf{2.97 \times 10^{12}}`$ (**FP32 blow-up!**) | `91.49 Mpose/s` |
-| **Compact Octonion Bi-Rotor $`\Psi \in S^3 \times S^3 \subset S^7`$** | **`8`** | **`0 sin`, `0 cos`, `0 sqrt`** | **$`N_{1,1}(\Psi) = \mathbf{1.000000}`$ ($`\max\text{err} = 3.58\times 10^{-7}`$)** | **`199.08 Mpose/s` (`2.18×`)** |
+| **Standard Dual Quaternion $`q_r + \varepsilon q_d`$ (`||qr||=1`)** | `8` | `sin`, `cos`, `sqrt` | `||qr|| = 1`, unbounded dual component $`\Vert q_d\Vert ^2 = \frac{1}{4}\Vert t\Vert ^2`$ | `81.51 Mpose/s` |
+| **Compact Octonion Bi-Rotor $`\Psi \in S^3 \times S^3 \subset S^7`$** | **`8`** | **`0 sin`, `0 cos`, `0 sqrt`** | **$`N_{1,1}(\Psi) = \mathbf{1.000000}`$ (`< 9e-8` FP32 rel. err for $`\|t\| \le 10 L`$)** | **`201.40 Mpose/s` (`2.47×`)** |
 
 Because both rotation $`r = \mathcal{C}_3(g) \in S^3`$ and horizon-scaled translation $`q_t = \mathcal{C}_3(t / 2L) \in S^3`$ live on compact unit 3-spheres scaled by $`1/\sqrt{2}`$, the packed octonion $`\Psi = \frac{1}{\sqrt{2}}(r, q_t)`$ lies permanently on $`S^7`$ and on the split null cone $`N_{1,-1}(\Psi) = 0`$, regardless of whether $`|t|`$ is $`1\text{ mm}`$ or $`10^9\text{ m}`$.
 

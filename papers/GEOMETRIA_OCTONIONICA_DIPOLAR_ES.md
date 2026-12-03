@@ -13,9 +13,10 @@ Por el teorema de composición de Hurwitz (1898), los octoniones de dimensión 8
 1. **Bisagra Universal de Clifford 6D ($`S^3 \times S^3 \subset S^7`$):** En $`S^7`$, $`N_{1,\cos\vartheta}(x) = \cos^2(\vartheta/2)`$ ($`\sin(\vartheta/2)\neq 0`$) se cumple si y solo si $`x \in S^3(1/\sqrt{2})\times S^3(1/\sqrt{2}) = S^7 \cap \{N_{1,-1}(x)=0\}`$.
 2. **Estratificación del Cono de Luz de las 240 Raíces de $`E_8`$ ($`24 + 192 + 24 = 240`$):** Exactamente **192 de las 240 raíces mínimas de $`E_8`$ (el 80%)** habitan idénticamente sobre el cono nulo split-octoniónico $`N_{1,-1}(r) = 0`$.
 3. **Cancelación Dipolar No Asociativa de Moufang:** El inverso dipolar $`\mathrm{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}`$ garantiza cota uniforme $`\le \frac{1}{2\varepsilon}`$ (`0 NaN`) y cancelación exacta $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(y)x = x`$ sin asociatividad.
-4. **Aplicaciones de Alto Rendimiento (C++17 y Shaders GPU):**
-   - **Cuantizador Exacto $`O(8)`$ Conway–Sloane en $`E_8`$:** `-13.98%` menos error cuadrático medio (MSE) que $`\mathbb{Z}^8`$ a `16.67 Mvec/s` (`5.1x` más rápido que búsqueda en codebook de 241 raíces).
-   - **Bi-Rotor 6DoF Compacto Cero-Trig en $`S^3\times S^3 \subset S^7`$:** Elimina la explosión cuadrática $`\|q_d\|^2 \propto \|t\|^2`$ de los cuaterniones duales a escalas planetarias (`199.08 Mpose/s`, `2.18x` más rápido).
+4. **Aplicaciones de Alto Rendimiento y Auditoría `FP32` (C++17 y Shaders GPU):**
+   - **Cuantizador Exacto $`O(8)`$ Conway–Sloane en $`E_8`$:** `-13.98%` menos error cuadrático medio (MSE) que $`\mathbb{Z}^8`$ (`803 Mvec/s`) a `16.84 Mvec/s` sin tablas (`5.24x` más rápido que búsqueda en codebook de 241 raíces).
+   - **Bi-Rotor 6DoF Compacto Cero-Trig en $`S^3\times S^3 \subset S^7`$:** Alcanza `201.40 Mpose/s` (`2.47x` más rápido que cuaterniones duales unitarios en $`q_r`$), manteniendo error relativo *round-trip* `< 9e-8` en `FP32` para $`\|t\| \le 10 L`$ (condicionamiento estereográfico $`\kappa = 1 + \|t\|^2/(4L^2)`$).
+   - **Demos Algebraicas 64D y Moufang:** `Board64` y el trinquete bilateral de Moufang ($`E_k(m)=(km)k`$) ilustran torsión de parentización y no-colapso algebraico ($`e_4(e_2 e_1)\neq(e_4 e_2)e_1`$), sin reclamar seguridad criptográfica IND-CPA sin capas no lineales adicionales.
 
 ---
 
