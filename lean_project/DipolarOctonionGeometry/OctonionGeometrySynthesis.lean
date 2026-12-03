@@ -96,6 +96,20 @@ theorem dipolar_octonion_unification_synthesis :
     exact stumpffOctRotor_sixth_order_norm_conservation μ₁ μ₂ dt ω
 
 /--
+info: 'DipolarOctonionGeometry.e8_split_lightcone_stratification' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms e8_split_lightcone_stratification
+
+/--
+info: 'DipolarOctonionGeometry.dipolarOct_moufang_right_cancellation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms dipolarOct_moufang_right_cancellation
+
+/--
 info: 'DipolarOctonionGeometry.dipolar_octonion_unification_synthesis' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

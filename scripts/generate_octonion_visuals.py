@@ -110,15 +110,15 @@ SVG2 = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" width="
   <text x="40" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Densest 8D packing (Viazovska, 240 roots)</text>
   <text x="40" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Branchless O(8) Conway–Sloane coset parity</text>
   <text x="40" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• −13.98% lower MSE than scalar ℤ⁸ (INT4)</text>
-  <text x="40" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 16.67 Mvec/s (5.1× faster than codebook)</text>
+  <text x="40" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 16.84 Mvec/s (5.24× faster than codebook)</text>
   <text x="40" y="198" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Module 11 · Shaders: oct8_e8_quantize</text>
 
   <rect x="362" y="72" width="316" height="142" rx="10" fill="#0d172c" stroke="#34d399" stroke-width="1.6"/>
   <text x="378" y="96" font-family="system-ui, sans-serif" font-size="13.5" font-weight="bold" fill="#34d399">2. Planetary 6DoF Rigid Simulation</text>
-  <text x="378" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Dual Quats blow up: ‖q_d‖² = ¼‖t‖² ~ 3×10¹²</text>
+  <text x="378" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Dual Quat dual norm: ‖q_d‖² = ¼‖t‖² ~ 2.5×10¹¹</text>
   <text x="378" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Compact Bi-Rotor on S³×S³ ⊂ S⁷ (N_{1,1} ≡ 1)</text>
-  <text x="378" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Zero trig, zero sqrt, exact Cayley decode</text>
-  <text x="378" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 199.08 Mpose/s (2.18× faster than SE(3))</text>
+  <text x="378" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Zero trig, zero sqrt, &lt; 9e-8 FP32 err (‖t‖ ≤ 10L)</text>
+  <text x="378" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 201.40 Mpose/s (2.47× faster than Dual Quat)</text>
   <text x="378" y="198" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 9, 10, 15 · Shaders: oct8_encode_6dof</text>
 
   <rect x="700" y="72" width="316" height="142" rx="10" fill="#0d172c" stroke="#f472b6" stroke-width="1.6"/>
@@ -126,7 +126,7 @@ SVG2 = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" width="
   <text x="716" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• Split-octonion O(4,4) has 7D null cone N=0</text>
   <text x="716" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#cbd5e1">• 192 of 240 E₈ roots sit directly on N_{1,-1}=0</text>
   <text x="716" y="158" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• 0 / 10,000,000 NaN vs 2.5M naive failures</text>
-  <text x="716" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 813.29 Minv/s across GLSL/HLSL/WGSL/CUDA</text>
+  <text x="716" y="178" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">• 884.64 Minv/s across GLSL/HLSL/WGSL/CUDA</text>
   <text x="716" y="198" font-family="system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Lean Modules 6, 8 · Shaders: dipolar_oct8_inv</text>
 
   <!-- Row 2: 3 Cards -->

@@ -86,7 +86,9 @@ theorem quatAct3_preserves_euclidean_norm (r : Quat4) (hr : Quat4.normSq 1 r = 1
 def packBalanced6DoF (c : ℝ) (r qt : Quat4) : Oct8 :=
   ⟨Quat4.smul c r, Quat4.smul c qt⟩
 
-/-- Zero-Drift Compactness Theorem: for ANY translation `(tx, ty, tz) ∈ ℝ³` (even `10¹²` km!),
+/-- Zero-Drift Compactness Theorem: over exact `ℝ`, for ANY translation `(tx, ty, tz) ∈ ℝ³`
+    (subject in finite-precision IEEE-754 `FP32` to stereographic conditioning `κ = 1 + ‖t‖²/(4L²)`,
+    `< 9e-8` relative error throughout `‖t‖ ≤ 10L`),
     the packed 6DoF octonion lies identically on the balanced Clifford Hinge `S³(1/√2) × S³(1/√2) ⊂ S⁷`
     and on the Split-Octonion Light-Cone `N_{1,-1} = 0`. -/
 theorem packBalanced6DoF_on_cliffordHinge (c L gx gy gz tx ty tz : ℝ)

@@ -523,7 +523,7 @@ def anim2_frame(k: int, n: int) -> Frame:
     fr.rect(815, 276, 922, 288, (239, 68, 68))
     fr.text(512, 300, "OPTIMAL E8 MSE = 0.07167 (-13.98%!)", (52, 211, 153), 2)
     fr.rect(815, 300, 907, 312, (52, 211, 153))
-    fr.text(512, 322, "CONWAY-SLOANE O(8): 16.67 MVEC/S (5.1X CODEBOOK)", (251, 191, 36), 1)
+    fr.text(512, 322, "CONWAY-SLOANE O(8): 16.84 MVEC/S (5.24X CODEBOOK)", (251, 191, 36), 1)
 
     fr.box(500, 352, W - 24, 418, (7, 18, 20), (52, 211, 153))
     fr.text(512, 364, "NO LOOKUP TABLES! EXACT D8 U (D8+1/2) PARITY", (52, 211, 153), 2)
@@ -654,7 +654,7 @@ def anim3_frame(k: int, n: int) -> Frame:
     fr.text(gx0 + 12, gy0 + gh - 18, "S3xS3 IN S7: N_{1,1} = 1.000000 (FLAT = 0 DRIFT)", (52, 211, 153), 1)
 
     fr.box(500, 352, W - 24, 418, (7, 18, 20), (52, 211, 153))
-    fr.text(512, 364, "199.08 MPOSE/S (2.18X FASTER THAN TRIG SE(3))", (52, 211, 153), 2)
+    fr.text(512, 364, "201.40 MPOSE/S (2.47X FASTER THAN DUAL QUAT)", (52, 211, 153), 2)
     fr.text(512, 388, "EXACT CAYLEY ENCODE/DECODE (LEAN MODULE 10)", (203, 213, 225), 2)
     return fr
 

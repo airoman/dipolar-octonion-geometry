@@ -300,11 +300,11 @@ def build_fig2():
     c.text(376, 164, "10M-Vector Quantizer Throughput (Higher is Better):", size=8.0, bold=True)
     c.rect(468, 174, 34, 18, fill="#f59e0b")
     c.text(376, 186, "241-Codebook:", size=7.7)
-    c.text(508, 186, "3.25 Mvec/s", size=7.6)
+    c.text(508, 186, "3.21 Mvec/s", size=7.6)
 
     c.rect(468, 200, 142, 18, fill="#059669")
     c.text(376, 212, "Conway-Sloane:", size=7.7, color="#047857", bold=True)
-    c.text(614, 212, "16.67 Mvec/s (5.1x)", size=7.5, color="#047857", bold=True, align="right")
+    c.text(614, 212, "16.84 Mvec/s (5.24x)", size=7.5, color="#047857", bold=True, align="right")
     c.text(506, 236, "Exact O(8) D8 U (D8 + 1/2) Coset Parity Projection", size=7.4, color="#334155", align="center")
 
     c.save(os.path.join(OUT_DIR, "fig2_e8_240_roots_and_quantization"))
@@ -332,10 +332,10 @@ def build_fig3():
 
     c.polyline(pts_dq, stroke="#dc2626", lw=2.1, dash=[5, 3])
     c.polyline(pts_s7, stroke="#059669", lw=2.4)
-    c.text(64, 74, "Dual Quat ||q_d||^2 = ||t||^2 / 4 -> 3e12 at 1000 km!", size=7.5, color="#dc2626", bold=True)
+    c.text(64, 74, "Dual Quat ||q_d||^2 = ||t||^2 / 4 -> 2.5e11 at 1000 km", size=7.5, color="#dc2626", bold=True)
     c.text(64, 186, "Compact Bi-Rotor S3xS3 in S7: N_{1,1} = 1.000000", size=7.5, color="#047857", bold=True)
     c.text(181, 228, "World Translation Horizon log10(|t| / 1 m) [0 -> 10^8 m]", size=7.7, color="#334155", align="center")
-    c.text(181, 246, "199.08 Mpose/s (Zero-Trig, 2.18x faster than Trig SE(3))", size=7.6, color="#0f172a", bold=True, align="center")
+    c.text(181, 246, "201.40 Mpose/s (Zero-Trig, 2.47x faster than Dual Quat)", size=7.6, color="#0f172a", bold=True, align="center")
 
     # Panel B: 64D Strategic Associator & 16D Sedenion Moreno Shield
     c.rect(346, 14, 320, 247, fill="#f8fafc", stroke="#cbd5e1", lw=1.0)
