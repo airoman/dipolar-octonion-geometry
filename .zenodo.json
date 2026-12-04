@@ -1,7 +1,8 @@
 {
   "title": "Dipolar Octonion Geometry: Parametric 8D Algebras O(mu1, mu2), O(8) E_8 Neural Quantization, Zero-Trig Planetary 6DoF Bi-Rotors, 64D Strategic Manifolds, and 16D Sedenion Shields in Lean 4",
+  "version": "1.1.0",
   "upload_type": "publication",
-  "description": "A 16-module unconditional Lean 4 + Mathlib4 formalization (6,404 Lake jobs, 0 sorry), GLSL/HLSL/WGSL/CUDA shaders, and 10M-element C++17 benchmarks certifying parametric 8D octonions O(mu1, mu2), 192/240 E_8 split light-cone stratification (-13.98% quantization MSE at 16.67 Mvec/s), planetary 6DoF bi-rotors (199.08 Mpose/s), 64D strategic associators, Moufang ciphers, and 16D sedenion dipolar shields.",
+  "description": "A 16-module unconditional Lean 4 + Mathlib4 formalization (6,625 Lake jobs, 0 sorry), GLSL/HLSL/WGSL/CUDA shaders, and C++17 / multi-GPU Vulkan 1.4 benchmarks certifying parametric 8D octonions O(mu1, mu2), exact unit-sphere SE(3) semidirect 6DoF composition on S^3 x S^3 subset S^7 (2.47x CPU / 1.41x-1.45x GPU), 192/240 E_8 split light-cone quantization (5.24x CPU / 11.95x-21.30x GPU), and infinite-tower k >= 4 Cayley-Dickson zero-divisor regularization.",
   "creators": [
     {
       "name": "Ramírez Tamayo, Mariano Martín",
