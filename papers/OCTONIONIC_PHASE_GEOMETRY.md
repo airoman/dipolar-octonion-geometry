@@ -122,5 +122,5 @@ Defining `composeCompact6DoF L r₂ q_{t,2} r₁ q_{t,1} := (r₂ r₁, C₃((r�
 20. **The mathlib Community (2020).** "The Lean mathematical library." *Proc. ACM SIGPLAN CPP*, 367–381.
 21. **de Moura, L. & Ullrich, S. (2021).** "The Lean 4 theorem prover and programming language." *Proc. CADE-28*, LNAI 12699, 625–635.
 22. **Tseng, A., Chee, J., Sun, Q., Kuleshov, V., & De Sa, C. (2024).** "QuIP#: Even better LLM quantization with Hadamard incoherence and lattice codebooks." *Proc. ICML*.
-23. **Espíndola, E. & Tang, Y. (2024).** "Attitude tracking for rigid bodies using vector and biased gyro measurements." *IEEE Trans. Autom. Control*, 69(5), 3319–3326.
+23. **Espíndola, E. & Tang, Y. (2024).** "Attitude tracking for rigid bodies using vector and biased gyro measurements." *IEEE Trans. Autom. Control*, 69(5), 3254–3261, DOI: `10.1109/TAC.2023.3319460`.
 24. **Espíndola, E. & Tang, Y. (2025).** "Geometric sliding mode control of mechanical systems on Lie groups." *Automatica*, 177, 112346.
