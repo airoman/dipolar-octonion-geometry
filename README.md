@@ -140,7 +140,9 @@ $$(a, b) *_{\mu_1,\mu_2} (c, d) = \bigl(a \cdot_{\mu_1} c - \mu_2 (\bar{d} \cdot
 | **6DoF Pose (`|t| <= 1,000 km`, `L = 1,000 km`)** | Proper Trig+Sqrt Dual Quat (`||qr||=1`) | `0.1227` | `81.51 Mpose/s` | $`\max\vert\Vert q_r\Vert^2-1\vert = 3.58\times 10^{-7}`$ (unbounded $`q_d`$) |
 | **6DoF Pose (`|t| <= 1,000 km`, `L = 1,000 km`)** | **Zero-Trig $`S^3\times S^3 \subset S^7`$** | **`0.0497`** | **`201.40 Mpose/s`** | **$`\max\vert N_{S^7}-1\vert = 3.58\times 10^{-7}`$ (`2.47×` faster; `< 9e-8` FP32 rel. err for $`\|t\|\le 2L`$)** |
 | **Split Null-Cone Inversion** | Naïve $`\bar{x} / N_{1,-1}(x)`$ | — | — | `2,500,000 / 10,000,000` `NaN`/`Inf` |
-| **Split Null-Cone Inversion** | **Dipolar $`\mathrm{inv}_\varepsilon(x)`$** | **`0.0113`** | **`884.64 Minv/s`** | **`0 / 10,000,000` `NaN`/`Inf` (Bounded)** |
+| **Split Null-Cone Inversion (CPU 1T)** | **Dipolar $`\mathrm{inv}_\varepsilon(x)`$** | **`0.0113`** | **`884.64 Minv/s`** | **`0 / 10,000,000` `NaN`/`Inf` (Bounded)** |
+| **GPU Vulkan (`RTX 5060 Ti`, `4.19M` vecs)** | **Conway–Sloane `O(8)` $`E_8`$** | **`0.000339`** | **`12.37 Gvec/s`** | **`11.78×` faster vs. 240-Root Shell (`3.993 ms`, `0 NaN`)** |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` poses)** | **Zero-Trig $`S^3\times S^3 \subset S^7`$** | **`0.003607`** | **`297.71 Gpose/s`** | **`1.45×` faster vs. Trig+`sqrt` Dual Quat (`5.235 ms`, `0 NaN`)** |
 
 > **Finite-Precision Stereographic Conditioning Note (`FP32` vs. Exact $`\mathbb{R}`$):** Over exact $`\mathbb{R}`$ (Lean 4 Module 10), Cayley stereographic recovery $`\hat{t} = \frac{2L}{1+q_{t,w}}\mathbf{q}_{t,xyz}`$ is exact at all scales. In IEEE-754 `FP32`, the condition number $`\kappa = 1 + \frac{\|t\|^2}{4L^2}`$ keeps round-trip relative error `< 9e-8` (`6.25 cm` at `1,000 km` for $`L = 1,000\text{ km}`$) across the well-conditioned regime $`\|t\| \le 10 L`$, whereas pushing $`\|t\| \gg L`$ without re-anchoring $`L`$ (e.g., $`10^9\text{ m}`$ with fixed $`L = 10^6\text{ m}`$) drives $`q_{t,w} \to -1`$ (`1.62e-3` `FP32` rel. error vs. `4.10e-12` in `FP64`; full audit table printed by `bench_octonion_e8_6dof.cpp`).
 
@@ -200,12 +202,15 @@ python scripts/package_and_verify_preprint.py
 
 ---
 
-## 6. Dipolar Geometry Series
+## 6. Core Geometric, Kinematic & GPU Series (`0 sorry` in Lean 4)
 
-- **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph & Computational Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, variational uniqueness & $`k=2\to 3\to 4`$ phase-transition classification, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and 20M SIMD branchless benchmarks (**10 Lean 4 modules**; hardware benchmark protocol in [`BENCHMARK_PROTOCOL.md`](https://github.com/airoman/dipolar-geometry/blob/main/docs/BENCHMARK_PROTOCOL.md)).
-- **[`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry)** — 4D Phase-Modulated Coquaternions $`\mathbb{H}(\mu)`$, Zero-Trig 3D IK & Skeletal Skinning (16 Lean 4 modules).
-- **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) — Classical Algebraic & Analytic Indeterminacies (16 Lean 4 modules).
-- **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute primitives & WebGL2 playground.
-- **[`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry)** (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)) — Complex Hilbert Born Law, Commuting ($`\le 2`$) vs. Tsirelson ($`\le 2\sqrt{2}`$) Bounds & `U(2)` Marginals (**9 Lean 4 modules**).
-- **[`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra)** (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811)) — Temporal Bidirectionality & 2×2/3×3 Hankel Exclusion (11 Lean 4 modules).
-- **[`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry)** (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170)) — Critical Line & Prime Phase Geometry (42 Lean 4 modules).
+- **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph, Focused 3D/6DoF Kinematics Paper & Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, variational uniqueness & $`k=2\to 3\to 4`$ phase-transition classification, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and CPU/Vulkan GPU benchmarks (**10 Lean 4 modules**; hardware benchmark protocol in [`BENCHMARK_PROTOCOL.md`](https://github.com/airoman/dipolar-geometry/blob/main/docs/BENCHMARK_PROTOCOL.md) and focused kinematics paper [`ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf`](https://github.com/airoman/dipolar-geometry/blob/main/papers/ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf)).
+- **[`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry)** — 4D Phase-Modulated Coquaternions $`\mathbb{H}(\mu)`$, Zero-Trig 3D IK (`1.31×` CPU) & Skeletal Skinning (`1.33×` CPU, `1.80×` / `295.9 Gblend/s` Vulkan GPU, `16` Lean 4 modules).
+- **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute primitives, WebGL2 playground, and `RTX 5060 Ti` Vulkan `1.4` compute benchmark.
+- **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) — Classical Algebraic & Analytic Indeterminacies (`16` Lean 4 modules).
+
+<details>
+<summary><b>Standalone Pure-Mathematics Formalization Appendices in Lean 4</b></summary>
+
+- [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811), `11` modules) · [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170), `42` modules) · [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898), `9` Hilbert/phase modules).
+</details>
