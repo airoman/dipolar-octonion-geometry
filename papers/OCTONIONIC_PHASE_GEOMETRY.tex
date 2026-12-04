@@ -62,7 +62,7 @@ Despite this mathematical richness, practical numerical algorithms rarely exploi
 \begin{itemize}
   \item \textbf{Non-Associative Parenthesization Hazards:} Because $(xy)z \neq x(yz)$ in general, naive associative matrix idioms, multi-round key composition, and standard linear-algebraic inverse cancellation break unless carefully reformulated through \emph{alternativity} and \emph{Moufang loop identities}~\cite{moufang1935,schafer1966}.
   \item \textbf{Split-Octonion Null-Cone Singularities:} In Zorn's split-octonion algebra $\widetilde{\OO} \cong \OO(1,-1)$~\cite{zorn1931} (governing $(4,4)$ ultrahyperbolic geometry and conformal/twistor physics), the isotropic light-cone $N_{1,-1}(x) = N_1(a) - N_1(b) = 0$ is a 7-dimensional singular hypersurface where $x^{-1} = \bar{x}/N(x)$ overflows to \texttt{NaN}/\texttt{Inf}.
-  \item \textbf{Unbounded Dual-Quaternion Drift \& the 16D Sedenion Wall:} In 6DoF rigid kinematics, dual quaternions $q_r + \varepsilon q_d$ ($q_d = \frac{1}{2}tq_r$)~\cite{clifford1873,kavan2008} exhibit unbounded dual norm $\|q_d\|^2 = \frac{1}{4}\|t\|^2$, degrading floating-point conditioning at $10^6\text{ m}$ world horizons. Conversely, attempting to extend normed composition to 16 dimensions via Cayley--Dickson doubling yields sedenions $\SSed$, where Moreno~\cite{moreno1998} classified non-trivial Euclidean zero divisors ($uv = 0$ with $\|u\|=\|v\|=1$).
+  \item \textbf{Unbounded Dual-Quaternion Drift \& the 16D Sedenion Wall:} In 6DoF rigid kinematics and spacecraft/robotic Lie-group attitude control~\cite{espindola2024tac,espindola2025auto}, dual quaternions $q_r + \varepsilon q_d$ ($q_d = \frac{1}{2}tq_r$)~\cite{clifford1873,kavan2008} exhibit unbounded dual norm $\|q_d\|^2 = \frac{1}{4}\|t\|^2$, degrading floating-point conditioning at $10^6\text{ m}$ world horizons. Conversely, attempting to extend normed composition to 16 dimensions via Cayley--Dickson doubling yields sedenions $\SSed$, where Moreno~\cite{moreno1998} classified non-trivial Euclidean zero divisors ($uv = 0$ with $\|u\|=\|v\|=1$).
 \end{itemize}
 
 \subsection{Geometric Intuition: The Cayley--Dickson Dimensional Ladder and Six Practical Applications}
@@ -400,6 +400,8 @@ By unifying division and split octonions within the parametric composition famil
 \bibitem{moura2021} L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI 12699, pp.~625--635, 2021.
 \bibitem{mathlib2020} The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ ACM SIGPLAN CPP}, pp.~367--381, 2020.
 \bibitem{tseng2024} A.~Tseng, J.~Chee, Q.~Sun, V.~Kuleshov, and C.~De~Sa, ``QuIP\#: Even better LLM quantization with Hadamard incoherence and lattice codebooks,'' in \emph{Proc.\ ICML}, 2024.
+\bibitem{espindola2024tac} E.~Esp\'indola and Y.~Tang, ``Attitude tracking for rigid bodies using vector and biased gyro measurements,'' \emph{IEEE Trans.\ Autom.\ Control}, vol.~69, no.~5, pp.~3319--3326, 2024.
+\bibitem{espindola2025auto} E.~Esp\'indola and Y.~Tang, ``Geometric sliding mode control of mechanical systems on Lie groups,'' \emph{Automatica}, vol.~177, art.~112346, 2025.
 \bibitem{stumpff1962} K.~Stumpff, \emph{Himmelsmechanik}, Band~I--II. VEB Deutscher Verlag der Wissenschaften, 1959--1965.
 \end{thebibliography}
 

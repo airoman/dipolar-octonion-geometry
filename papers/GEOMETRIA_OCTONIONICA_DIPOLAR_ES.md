@@ -66,4 +66,6 @@ Para conectar la teoría directamente con la práctica ingenieril y científica,
 10. **Viazovska, M. S. (2017).** "The sphere packing problem in dimension 8." *Ann. of Math.*, 185(3), 991–1015.
 11. **de Moura, L. & Ullrich, S. (2021).** "The Lean 4 theorem prover." *Proc. CADE-28*, 625–635.
 12. **Tseng, A. et al. (2024).** "QuIP#: Even better LLM quantization with Hadamard incoherence and lattice codebooks." *Proc. ICML*.
+13. **Espíndola, E. y Tang, Y. (2024).** "Attitude tracking for rigid bodies using vector and biased gyro measurements." *IEEE Trans. Autom. Control*, 69(5), 3319–3326.
+14. **Espíndola, E. y Tang, Y. (2025).** "Geometric sliding mode control of mechanical systems on Lie groups." *Automatica*, 177, 112346.
 
