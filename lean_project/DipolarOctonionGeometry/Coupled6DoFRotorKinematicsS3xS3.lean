@@ -109,4 +109,79 @@ theorem packBalanced6DoF_on_cliffordHinge (c L gx gy gz tx ty tz : ℝ)
   · exact ((balancedS3xS3_iff_unitS7_and_splitLightCone _).mp hbal).1
   · exact ((balancedS3xS3_iff_unitS7_and_splitLightCone _).mp hbal).2
 
+/-- 3D Euclidean rigid action `T_{(r, qt)}(p) = r * (0, p) * conj(r) + decodeTransS3(L, qt)` decoded from `(r, qt) ∈ S³ × S³`. -/
+noncomputable def applyCompact6DoF (L : ℝ) (r qt : Quat4) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  let rot := quatAct3 r p.1 p.2.1 p.2.2
+  let t := decodeTransS3 L qt
+  (rot.x + t.1, rot.y + t.2.1, rot.z + t.2.2)
+
+/-- Semidirect `SE(3)` composition directly on compact `S³ × S³` rotors:
+    `(r₂, qt₂) ∘_L (r₁, qt₁) = (r₂ * r₁, encodeTransS3(L, r₂ * t₁ * conj(r₂) + t₂))`. -/
+noncomputable def composeCompact6DoF (L : ℝ) (r2 qt2 r1 qt1 : Quat4) : Quat4 × Quat4 :=
+  let t1 := decodeTransS3 L qt1
+  let t2 := decodeTransS3 L qt2
+  let rt1 := quatAct3 r2 t1.1 t1.2.1 t1.2.2
+  (Quat4.mul 1 r2 r1, encodeTransS3 L (rt1.x + t2.1) (rt1.y + t2.2.1) (rt1.z + t2.2.2))
+
+private theorem quatAct3_mul_assoc_action (r2 r1 : Quat4) (px py pz : ℝ) :
+    let p1 := quatAct3 r1 px py pz
+    let p2 := quatAct3 r2 p1.x p1.y p1.z
+    let p12 := quatAct3 (Quat4.mul 1 r2 r1) px py pz
+    p12.x = p2.x ∧ p12.y = p2.y ∧ p12.z = p2.z := by
+  dsimp [quatAct3, Quat4.mul, Quat4.conj]
+  refine ⟨?_, ?_, ?_⟩ <;> ring
+
+/-- **Exact `SE(3)` Semidirect Group Homomorphism & Unit-`S⁷` Closure Theorem:**
+    Composing any two unit-sphere poses `(r₂, qt₂)` and `(r₁, qt₁)` via `composeCompact6DoF L`:
+    1. Preserves exact `S³ × S³` unit norms (`N₁(r₁₂) = 1` and `N₁(qt₁₂) = 1`, hence `N_{1,1}(Ψ₁₂) = 1`
+       and `N_{1,-1}(Ψ₁₂) = 0` on the 6D Clifford Hinge at ALL spatial scales!), and
+    2. Obeys the exact `SE(3)` spatial action homomorphism
+       `applyCompact6DoF L r₁₂ qt₁₂ p = applyCompact6DoF L r₂ qt₂ (applyCompact6DoF L r₁ qt₁ p)`
+       for all `p ∈ ℝ³` and all `L > 0`! -/
+theorem composeCompact6DoF_homomorphism_and_unit_closure
+    (c L : ℝ) (hL : L > 0) (hc : c ^ 2 = 1 / 2)
+    (r2 qt2 r1 qt1 : Quat4) (hr2 : Quat4.normSq 1 r2 = 1) (hr1 : Quat4.normSq 1 r1 = 1)
+    (p : ℝ × ℝ × ℝ) :
+    let comp := composeCompact6DoF L r2 qt2 r1 qt1
+    OnUnitS7 (packBalanced6DoF c comp.1 comp.2) ∧
+    normSq 1 (-1) (packBalanced6DoF c comp.1 comp.2) = 0 ∧
+    applyCompact6DoF L comp.1 comp.2 p =
+      applyCompact6DoF L r2 qt2 (applyCompact6DoF L r1 qt1 p) := by
+  intro comp
+  have hr12 : Quat4.normSq 1 comp.1 = 1 := by
+    dsimp [comp, composeCompact6DoF]
+    rw [Quat4.normSq_mul, hr2, hr1]
+    norm_num
+  have hqt12 : Quat4.normSq 1 comp.2 = 1 := by
+    dsimp [comp, composeCompact6DoF, encodeTransS3]
+    exact cayleyQuatS3_unit_norm _ _ _
+  have hbal : OnBalancedS3xS3 (packBalanced6DoF c comp.1 comp.2) := by
+    unfold OnBalancedS3xS3 packBalanced6DoF
+    have hsmul : ∀ q : Quat4, Quat4.normSq 1 (Quat4.smul c q) = c ^ 2 * Quat4.normSq 1 q := by
+      intro q; simp [Quat4.normSq, Quat4.smul]; ring
+    rw [hsmul, hsmul, hr12, hqt12, hc]
+    norm_num
+  have hS7 := (balancedS3xS3_iff_unitS7_and_splitLightCone _).mp hbal
+  refine ⟨hS7.1, hS7.2, ?_⟩
+  rcases p with ⟨px, py, pz⟩
+  have hrot := quatAct3_mul_assoc_action r2 r1 px py pz
+  have hlin : ∀ (ax ay az bx by_ bz : ℝ),
+      let qa := quatAct3 r2 ax ay az
+      let qb := quatAct3 r2 bx by_ bz
+      let qab := quatAct3 r2 (ax + bx) (ay + by_) (az + bz)
+      qab.x = qa.x + qb.x ∧ qab.y = qa.y + qb.y ∧ qab.z = qa.z + qb.z := by
+    intro ax ay az bx by_ bz
+    dsimp [quatAct3, Quat4.mul, Quat4.conj]
+    refine ⟨?_, ?_, ?_⟩ <;> ring
+  dsimp [comp, composeCompact6DoF, applyCompact6DoF]
+  rw [decode_encode_transS3_exact L _ _ _ hL]
+  set p1 := quatAct3 r1 px py pz
+  set t1 := decodeTransS3 L qt1
+  set t2 := decodeTransS3 L qt2
+  have hl := hlin p1.x p1.y p1.z t1.1 t1.2.1 t1.2.2
+  ext
+  · dsimp; linarith [hrot.1, hl.1]
+  · dsimp; linarith [hrot.2.1, hl.2.1]
+  · dsimp; linarith [hrot.2.2, hl.2.2]
+
 end DipolarOctonionGeometry

@@ -151,6 +151,14 @@ info: 'DipolarOctonionGeometry.newtonPolishS7_quadratic_convergence' depends on 
 #guard_msgs in
 #print axioms packBalanced6DoF_on_cliffordHinge
 
+/--
+info: 'DipolarOctonionGeometry.composeCompact6DoF_homomorphism_and_unit_closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms composeCompact6DoF_homomorphism_and_unit_closure
+
 /-- info: 'DipolarOctonionGeometry.e8_split_lightcone_stratification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms e8_split_lightcone_stratification
