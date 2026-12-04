@@ -95,11 +95,41 @@ theorem dipolar_octonion_unification_synthesis :
   · intro μ₁ μ₂ dt ω
     exact stumpffOctRotor_sixth_order_norm_conservation μ₁ μ₂ dt ω
 
+/-- info: 'DipolarOctonionGeometry.Oct8.normSq_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Oct8.normSq_mul
+
+/-- info: 'DipolarOctonionGeometry.fano_seven_oriented_lines' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fano_seven_oriented_lines
+
+/-- info: 'DipolarOctonionGeometry.middle_moufang' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms middle_moufang
+
+/-- info: 'DipolarOctonionGeometry.associator_e1_e2_e4_eq_two_e7' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms associator_e1_e2_e4_eq_two_e7
+
+/-- info: 'DipolarOctonionGeometry.cross7_lagrange_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms cross7_lagrange_identity
+
 /--
-info: 'DipolarOctonionGeometry.e8_split_lightcone_stratification' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'DipolarOctonionGeometry.balancedS3xS3_iff_unitS7_and_splitLightCone' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms e8_split_lightcone_stratification
+#print axioms balancedS3xS3_iff_unitS7_and_splitLightCone
+
+/--
+info: 'DipolarOctonionGeometry.octonionic_hopf_right_S3_gauge_invariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms octonionic_hopf_right_S3_gauge_invariance
 
 /--
 info: 'DipolarOctonionGeometry.dipolarOct_moufang_right_cancellation' depends on axioms: [propext,
@@ -108,6 +138,50 @@ info: 'DipolarOctonionGeometry.dipolarOct_moufang_right_cancellation' depends on
 -/
 #guard_msgs in
 #print axioms dipolarOct_moufang_right_cancellation
+
+/--
+info: 'DipolarOctonionGeometry.newtonPolishS7_quadratic_convergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms newtonPolishS7_quadratic_convergence
+
+/-- info: 'DipolarOctonionGeometry.packBalanced6DoF_on_cliffordHinge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms packBalanced6DoF_on_cliffordHinge
+
+/-- info: 'DipolarOctonionGeometry.e8_split_lightcone_stratification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms e8_split_lightcone_stratification
+
+/--
+info: 'DipolarOctonionGeometry.tactical_associator_interference_energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms tactical_associator_interference_energy
+
+/-- info: 'DipolarOctonionGeometry.moufang_symmetric_cipher_bijective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms moufang_symmetric_cipher_bijective
+
+/--
+info: 'DipolarOctonionGeometry.sedenion_euclidean_zero_divisor_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms sedenion_euclidean_zero_divisor_witness
+
+/--
+info: 'DipolarOctonionGeometry.stumpffOctRotor_sixth_order_norm_conservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms stumpffOctRotor_sixth_order_norm_conservation
 
 /--
 info: 'DipolarOctonionGeometry.dipolar_octonion_unification_synthesis' depends on axioms: [propext,
