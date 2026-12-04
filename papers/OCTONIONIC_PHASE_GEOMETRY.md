@@ -15,7 +15,7 @@ This work constructs and formally verifies in **Lean 4** the two-parameter compo
 1. **6D Clifford Hinge Theorem:** On $`S^7`$, $`N_{1,\cos\vartheta}(x) = \cos^2(\vartheta/2)`$ ($`\sin(\vartheta/2)\neq 0`$) holds if and only if $`x \in S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) = S^7 \cap \{N_{1,-1}(x)=0\}`$.
 2. **$`E_8`$ Split Light-Cone Stratification ($`24 + 192 + 24 = 240`$):** Exactly **192 of the 240 minimal roots of $`E_8`$ (80%)** lie identically on the split-octonion null cone $`N_{1,-1}(r) = 0`$.
 3. **Dipolar Non-Associative Cancellation:** $`\mathrm{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}`$ satisfies $`|s_\varepsilon|\le\frac{1}{2\varepsilon}`$ (`0 NaN`) and exact Moufang right cancellation $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(y)x = x`$.
-4. **Zero-Trig Compact 6DoF, $`O(8)`$ $`E_8`$ Quantizer, 64D Strategic Associators & 16D Sedenion Shield:** Eliminates planetary 6DoF dual-norm growth (`201.40 Mpose/s`, $`2.47\times`$ faster than proper unit-$`q_r`$ trig dual quaternions, `< 9e-8` `FP32` rel. err for $`\|t\|\le 10L`$), achieves `-13.98%` lower quantization MSE than $`\mathbb{Z}^8`$ at `16.84 Mvec/s` ($`5.24\times`$ faster than codebook search; scalar $`\mathbb{Z}^8`$: `803.26 Mvec/s`), establishes exact 64D (`8x8`) tactical associator interference and bilateral Moufang state ratchets, and regularizes 16D Moreno zero divisors (`0/10,000,000 NaN` at `884.64 Minv/s`).
+4. **Zero-Trig Compact `SE(3)` 6DoF Homomorphism, $`O(8)`$ $`E_8`$ Quantizer, 64D Strategic Associators & 16D Sedenion Shield:** Proves an exact `SE(3)` semidirect group homomorphism (`composeCompact6DoF_homomorphism_and_unit_closure`) on $`S^3\times S^3 \subset S^7 \cap \{N_{1,-1}=0\}`$ eliminating planetary 6DoF dual-norm growth (`201.40 Mpose/s`, $`2.47\times`$ faster than proper unit-$`q_r`$ trig dual quaternions, `< 9e-8` `FP32` rel. err for $`\|t\|\le 10L`$), achieves `-13.98%` lower quantization MSE than $`\mathbb{Z}^8`$ at `16.84 Mvec/s` ($`5.24\times`$ faster than codebook search; scalar $`\mathbb{Z}^8`$: `803.26 Mvec/s`), establishes exact 64D (`8x8`) tactical associator interference and bilateral Moufang state ratchets, and regularizes 16D Moreno zero divisors (`0/10,000,000 NaN` at `884.64 Minv/s`).
 
 ---
 
@@ -47,7 +47,10 @@ Across all $`(\mu_1,\mu_2) \in \mathbb{R}^2`$, $`N_{\mu_1,\mu_2}(xy) = N_{\mu_1,
 ### 2. $`E_8`$ Lattice Quantization & Split Null-Cone Stratification
 All 128 spinor roots $`\frac{1}{2}(\pm 1)^8`$ (even minus signs) and 64 mixed $`D_4\times D_4`$ roots satisfy $`N_{1,-1}(r) = 0`$. Conway–Sloane $`D_8 \cup (D_8 + \frac{1}{2}\mathbf{1}_8)`$ coset parity projection computes the exact nearest $`E_8`$ lattice vector in $`O(8)`$ operations.
 
-### 3. 64D Strategic Tensor Manifold & 16D Sedenion Zero Divisors
+### 3. Compact `SE(3)` Semidirect Group Homomorphism on $`S^3 \times S^3 \subset S^7`$ (`Module 10`)
+Defining `composeCompact6DoF L r₂ q_{t,2} r₁ q_{t,1} := (r₂ r₁, C₃((r₂ D_L(q_{t,1}) r̄₂ + D_L(q_{t,2})) / (2L)))`, theorem `composeCompact6DoF_homomorphism_and_unit_closure` proves that chained 6DoF poses remain strictly on $`S^7 \cap \{N_{1,-1}=0\}`$ ($`N_{1,1}=1, N_{1,-1}=0`$) and satisfy exact rigid-motion composition $`\mathcal{T}_L(r_{21}, q_{t,21})(p) = \mathcal{T}_L(r_2, q_{t,2})(\mathcal{T}_L(r_1, q_{t,1})(p))`$ for all $`p \in \mathbb{R}^3`$.
+
+### 4. 64D Strategic Tensor Manifold & 16D Sedenion Zero Divisors
 - **3-Ply Pin/X-Ray Interference:** $`N([A,B,C]) = 2N(A)N(B)N(C) - 2\langle (AB)C, A(BC)\rangle`$.
 - **Bilateral Moufang Cipher:** $`D_k(E_k(m)) = (\bar{k}((km)k))\bar{k} = N(k)^2 m`$.
 - **16D Moreno Witness:** In $`\mathbb{S}(1,1,1)`$, $`U=(e_1,e_2)`$ and $`V=(e_4,-e_7)`$ obey $`\|U\|^2=\|V\|^2=2`$ yet $`U*V=0`$; $`\mathrm{inv}_{16,\varepsilon}`$ maintains global boundedness $`\le \frac{1}{2\varepsilon}`$ and exact Tikhonov unity.
@@ -85,7 +88,7 @@ All 128 spinor roots $`\frac{1}{2}(\pm 1)^8`$ (even minus signs) and 64 mixed $`
 | 7 | `OctonionicHopfFibrationS7ToS4.lean` | Parametric $`S^7 \to S^4`$ quadratic map & right-$`S^3`$ gauge invariance |
 | 8 | `DipolarOctonionLightConeRegularizer.lean` | $`\Vert s_\varepsilon\Vert  \le \frac{1}{2\varepsilon}`$ (`0 NaN`) & Moufang right cancellation $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(y)x = x`$ |
 | 9 | `CayleyMapS7AndNewtonPolish8D.lean` | Zero-trig rational $`S^7`$ Cayley projection & quadratic Newton–Schulz contraction |
-| 10 | `Coupled6DoFRotorKinematicsS3xS3.lean` | Compact $`S^3\times S^3 \subset S^7`$ planetary 6DoF bi-rotor & exact roundtrip |
+| 10 | `Coupled6DoFRotorKinematicsS3xS3.lean` | Compact $`S^3\times S^3 \subset S^7`$ 6DoF bi-rotor, exact roundtrip & **`SE(3)` group homomorphism `composeCompact6DoF_homomorphism_and_unit_closure`** |
 | 11 | `E8CayleyIntegerLattice240Roots.lean` | Exhaustive `240` $`E_8`$ roots (`Nodup`) & split null-cone `24 + 192 + 24 = 240` (`80%`) |
 | 12 | `SixtyFourDimTensorBoardAndStrategicAssociator.lean` | 64D (`8x8`) board energy conservation & 3-ply tactical Associator norm law |
 | 13 | `NonAssociativeMoufangLoopCryptoRatchet.lean` | Multi-round key non-collapse & lossless bilateral Moufang cipher $`D_k(E_k(m))=m`$ |

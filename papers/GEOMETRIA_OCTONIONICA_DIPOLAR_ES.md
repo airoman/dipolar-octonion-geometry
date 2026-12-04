@@ -15,7 +15,7 @@ Por el teorema de composición de Hurwitz (1898), los octoniones de dimensión 8
 3. **Cancelación Dipolar No Asociativa de Moufang:** El inverso dipolar $`\mathrm{inv}_\varepsilon(x) = \frac{N(x)}{N(x)^2+\varepsilon^2}\bar{x}`$ garantiza cota uniforme $`\le \frac{1}{2\varepsilon}`$ (`0 NaN`) y cancelación exacta $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(y)x = x`$ sin asociatividad.
 4. **Aplicaciones de Alto Rendimiento y Auditoría `FP32` (C++17 y Shaders GPU):**
    - **Cuantizador Exacto $`O(8)`$ Conway–Sloane en $`E_8`$:** `-13.98%` menos error cuadrático medio (MSE) que $`\mathbb{Z}^8`$ (`803 Mvec/s`) a `16.84 Mvec/s` sin tablas (`5.24x` más rápido que búsqueda en codebook de 241 raíces).
-   - **Bi-Rotor 6DoF Compacto Cero-Trig en $`S^3\times S^3 \subset S^7`$:** Alcanza `201.40 Mpose/s` (`2.47x` más rápido que cuaterniones duales unitarios en $`q_r`$), manteniendo error relativo *round-trip* `< 9e-8` en `FP32` para $`\|t\| \le 10 L`$ (condicionamiento estereográfico $`\kappa = 1 + \|t\|^2/(4L^2)`$).
+   - **Bi-Rotor 6DoF Compacto y Homomorfismo Grupal Exacto `SE(3)` en $`S^3\times S^3 \subset S^7`$:** Demuestra clausura esférica exacta ($`N_{1,1}=1, N_{1,-1}=0`$) y el homomorfismo semidirecto de composición rígida `composeCompact6DoF_homomorphism_and_unit_closure` ($`\mathcal{T}_L(r_{21},q_{t,21})(p) = \mathcal{T}_L(r_2,q_{t,2})(\mathcal{T}_L(r_1,q_{t,1})(p))`$), alcanzando `201.40 Mpose/s` (`2.47x` más rápido que cuaterniones duales unitarios en $`q_r`$) con error relativo `< 9e-8` en `FP32` para $`\|t\| \le 10 L`$ ($`\kappa = 1 + \|t\|^2/(4L^2)`$).
    - **Demos Algebraicas 64D y Moufang:** `Board64` y el trinquete bilateral de Moufang ($`E_k(m)=(km)k`$) ilustran torsión de parentización y no-colapso algebraico ($`e_4(e_2 e_1)\neq(e_4 e_2)e_1`$), sin reclamar seguridad criptográfica IND-CPA sin capas no lineales adicionales.
 
 ---
@@ -47,7 +47,7 @@ Para conectar la teoría directamente con la práctica ingenieril y científica,
 | :-: | :--- | :--- |
 | 1–5 | Álgebra $`\mathbb{O}(\mu_1,\mu_2)`$, Plano de Fano, Moufang, Asociador y Producto Cruz 7D ($`G_2`$) | `normSq_mul`, 7 tríadas orientadas $`\mathrm{PG}(2,2)`$, 3 leyes de Moufang, $`[e_1,e_2,e_4]=2e_7`$, identidad 7D de Lagrange |
 | 6–8 | Bisagra 6D $`S^3\times S^3 \subset S^7`$, Fibración de Hopf $`S^7 \to S^4`$ e Inverso Dipolar | $`N_{1,\cos\vartheta}=\cos^2(\vartheta/2)`$, invarianza gauge $`S^3`$, cota $`\le \frac{1}{2\varepsilon}`$ y cancelación derecha $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(y)x = x`$ |
-| 9–11 | Mapa de Cayley $`S^7`$, Bi-Rotor 6DoF Planetario y 240 Raíces de $`E_8`$ | Contracción cuadrática de Newton–Schulz, bi-rotor compacto 6DoF y estratificación exacta `24 + 192 + 24 = 240` (`80%` nulas) |
+| 9–11 | Mapa de Cayley $`S^7`$, Bi-Rotor 6DoF `SE(3)` y 240 Raíces de $`E_8`$ | Contracción de Newton–Schulz, **homomorfismo grupal `SE(3)` `composeCompact6DoF_homomorphism_and_unit_closure`** y estratificación `24 + 192 + 24 = 240` (`80%` nulas) |
 | 12–16 | Tablero 64D (`8x8`), Cifrado de Moufang, Escudo 16D de Moreno, Stumpff y Síntesis | Conservación 64D, cifrado biyectivo $`D_k(E_k(m))=m`$, testigo 16D $`U*V=0`$, Stumpff 6.º orden y bloqueo `#guard_msgs` |
 
 ---
